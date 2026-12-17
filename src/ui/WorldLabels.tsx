@@ -1,41 +1,12 @@
 import { useShallow } from 'zustand/react/shallow';
 import { anchorsOf, CAREER_KEYS } from '../data/anchors';
-import { PLANETS, PLANET_BY_ID } from '../data/planets';
+import { PLANET_BY_ID } from '../data/planets';
 import { experiences } from '../data/resume';
 import { useStore, setState } from '../state/store';
 import { destination } from '../systems/destination';
-import { goToPlanet } from '../systems/director';
 import { useT } from './hooks';
-import { IconCheck, IconChevron } from './icons';
+import { IconChevron } from './icons';
 import { overlay } from './overlayRegistry';
-
-/** One small name tag per planet (no numbers, no distances). */
-function PlanetLabels() {
-  const t = useT();
-  const visited = useStore((s) => s.visited);
-  return (
-    <>
-      {PLANETS.map((p) => (
-        <div
-          key={p.id}
-          className="world-label"
-          data-visible="0"
-          ref={(el) => {
-            if (el) overlay.labels.set(p.id, el);
-            else overlay.labels.delete(p.id);
-          }}
-        >
-          <button type="button" className="pill" onClick={() => void goToPlanet(p.id)} tabIndex={-1} aria-hidden="true">
-            <span className="dot !h-1.5 !w-1.5" style={{ background: p.color2 }} />
-            {t(p.short)}
-            {visited.includes(p.id) && <IconCheck size={12} className="visited" />}
-          </button>
-          <div className="stem" />
-        </div>
-      ))}
-    </>
-  );
-}
 
 /** Points towards the destination when it is off-screen. */
 function EdgeArrow() {
@@ -101,7 +72,6 @@ export function WorldLabels() {
   return (
     <div className="no-print pointer-events-none fixed inset-0 z-[5] overflow-hidden" style={{ display: classicOpen ? 'none' : undefined }}>
       <div className="pointer-events-auto">
-        <PlanetLabels />
         <EdgeArrow />
         <CareerTags />
       </div>

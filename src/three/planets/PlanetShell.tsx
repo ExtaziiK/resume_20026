@@ -11,6 +11,7 @@ import { FRAMES } from '../../systems/frames';
 import { G, glow, makeGlow, noRaycast, std } from '../kit';
 import { ATMO_FRAG, ATMO_VERT } from '../shaders';
 import { buildPlanetBody, type PlanetBody } from './body';
+import { NameRing } from './NameRing';
 
 const HALO_FRAG = /* glsl */ `
 uniform vec3 uColor;
@@ -111,6 +112,7 @@ export function PlanetShell({ id, children }: { id: PlanetId; children?: (ctx: P
       <mesh geometry={G.sphereHi} material={halo} scale={f.R * 1.34} raycast={noRaycast} />
       <LandingPad R={f.R} color={def.color} />
       <TouchdownRing id={id} R={f.R} color={def.color2} />
+      <NameRing id={id} R={f.R} />
       {children?.(ctx)}
     </group>
   );

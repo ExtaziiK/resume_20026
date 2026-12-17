@@ -23,7 +23,7 @@ import {
   UP,
   viewport,
 } from '../systems/frames';
-import { overlay, setData, setVisible } from '../ui/overlayRegistry';
+import { overlay, setVisible } from '../ui/overlayRegistry';
 import { PRIORITY } from './priorities';
 
 // ---------------------------------------------------------------------------
@@ -233,7 +233,7 @@ export function PointerControls() {
     const onWheel = (e: WheelEvent) => {
       if (cam.mode !== 'follow') return;
       e.preventDefault();
-      cam.zoom = clamp(cam.zoom * Math.exp(e.deltaY * 0.0011), 0.7, 1.7);
+      cam.zoom = clamp(cam.zoom * Math.exp(e.deltaY * 0.0011), 0.6, 1.6);
     };
     el.addEventListener('pointerdown', onDown);
     window.addEventListener('pointermove', onMove);
@@ -265,12 +265,10 @@ export function ScreenProjector() {
     const H = state.size.height;
     camera.getWorldDirection(v.fwd);
     const overlaysOpen = s.mapOpen || s.classic.open;
-    const showLabels = (s.phase === 'flying' || s.phase === 'launching') && !overlaysOpen;
     const target = s.phase === 'flying' || s.phase === 'intro' ? destination(s) : null;
 
     // edge arrow towards the destination when it is off-screen
     const arrow = overlay.arrow;
-    let arrowShown = false;
     if (arrow) {
       let show = false;
       if (target && s.phase === 'flying' && !overlaysOpen) {
@@ -301,33 +299,6 @@ export function ScreenProjector() {
         }
       }
       setVisible(arrow, show);
-      arrowShown = show;
-    }
-
-    // planet labels
-    for (const f of FRAME_LIST) {
-      const el = overlay.labels.get(f.id);
-      if (!el) continue;
-      v.p.copy(f.center);
-      v.p.y += f.R * 1.28 + 1.8;
-      v.d.subVectors(v.p, camera.position);
-      const dist = v.d.length();
-      let vis = showLabels && v.d.dot(v.fwd) > 0 && !(arrowShown && target === f.id);
-      if (vis) {
-        v.p.project(camera);
-        const x = (v.p.x * 0.5 + 0.5) * W;
-        const y = (-v.p.y * 0.5 + 0.5) * H;
-        vis = x > -120 && x < W + 120 && y > -60 && y < H + 60;
-        if (vis) {
-          const scale = clamp(80 / dist, 0.74, 1.06);
-          el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-100%) scale(${scale.toFixed(3)})`;
-          const fade = s.phase === 'flying' ? clamp((360 - dist) / 140, 0.45, 1) : 0.85;
-          el.style.opacity = fade.toFixed(2);
-        }
-      }
-      setVisible(el, vis);
-      setData(el, 'focused', s.focused === f.id && s.phase === 'flying');
-      setData(el, 'target', target === f.id);
     }
 
     // hotspots on the landed planet

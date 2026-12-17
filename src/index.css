@@ -229,7 +229,6 @@ body {
 /* ------------------------------------------------------------------------ */
 /* World-anchored overlays (positioned every frame by the 3D projector) */
 
-.world-label,
 .edge-arrow,
 .hotspot {
   position: fixed;
@@ -237,55 +236,11 @@ body {
   top: 0;
   will-change: transform;
 }
-.world-label[data-visible='0'],
 .edge-arrow[data-visible='0'],
 .hotspot[data-visible='0'] {
   visibility: hidden;
   opacity: 0 !important;
   pointer-events: none;
-}
-
-.world-label {
-  transform-origin: 50% 100%;
-  pointer-events: auto;
-}
-.world-label .pill {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.22rem 0.6rem;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: #e9ecf1;
-  background: rgba(8, 10, 14, 0.62);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    border-color 0.2s,
-    background-color 0.2s;
-}
-.world-label .pill:hover {
-  background: rgba(8, 10, 14, 0.85);
-}
-.world-label .stem {
-  width: 1px;
-  height: 10px;
-  margin: 0 auto;
-  background: linear-gradient(rgba(255, 255, 255, 0.35), transparent);
-}
-.world-label[data-target='1'] .pill {
-  border-color: rgba(255, 255, 255, 0.32);
-}
-.world-label[data-focused='1'] .pill {
-  border-color: rgba(255, 255, 255, 0.85);
-  background: rgba(8, 10, 14, 0.88);
-}
-.world-label .visited {
-  color: #9aa3b2;
 }
 
 .edge-arrow {

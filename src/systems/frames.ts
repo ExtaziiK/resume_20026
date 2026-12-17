@@ -81,7 +81,8 @@ export function planetLocalToWorld(f: PlanetFrame, local: Vector3, out = new Vec
 // ---------------------------------------------------------------------------
 // Camera poses shared by the camera rig and the scripted sequences.
 
-export const FOLLOW = { dist: 10.5, pitch: 0.25, height: 1.0, lookUp: 1.9, lookAhead: 6 };
+/** Chase camera: far back and above, so the ship and planets read as a small toy world. */
+export const FOLLOW = { dist: 25, pitch: 0.42, height: 1.0, lookUp: 2.4, lookAhead: 9 };
 
 export function followPose(shipPos: Vector3, yaw: number, outPos: Vector3, outLook: Vector3, dist = FOLLOW.dist, pitch = FOLLOW.pitch) {
   outPos
@@ -112,6 +113,8 @@ export function panelLayout(w: number, h: number): PanelLayout {
   return { left: 0, right: pw / w, top: 80 / h, bottom: 0 };
 }
 
+const LANDED_ZOOM_OUT = 1.45;
+
 const _dirH = new Vector3();
 const _dir = new Vector3();
 const _base = new Vector3();
@@ -141,8 +144,9 @@ export function landedPose(
   const visW = 1 - panel.left - panel.right;
   const visH = 1 - panel.top - panel.bottom;
   const tanHalf = Math.tan((fovDeg * DEG) / 2);
-  const extent = f.R * (f.def.frameExtent ?? 1.6);
-  const dist = Math.min(Math.max(extent / Math.min(tanHalf * visH, tanHalf * aspect * visW), f.R * 2.4), f.R * 9);
+  // LANDED_ZOOM_OUT leaves space round the planet, in keeping with the far chase camera.
+  const extent = f.R * (f.def.frameExtent ?? 1.6) * LANDED_ZOOM_OUT;
+  const dist = Math.min(Math.max(extent / Math.min(tanHalf * visH, tanHalf * aspect * visW), f.R * 2.4), f.R * 12);
 
   _base.copy(f.center).addScaledVector(UP, f.R * 0.32);
   if (focus) _base.add(focus);

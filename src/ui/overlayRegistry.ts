@@ -1,12 +1,10 @@
 import type { Anchor } from '../data/anchors';
-import type { PlanetId } from '../data/types';
 
 /**
  * DOM elements positioned every frame by the 3D ScreenProjector.
  * React renders them once; the projector only writes transforms (no re-renders).
  */
 export const overlay = {
-  labels: new Map<PlanetId, HTMLElement>(),
   arrow: null as HTMLElement | null,
   hotspots: new Map<string, { el: HTMLElement; anchor: Anchor }>(),
 };

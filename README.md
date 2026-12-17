@@ -1,6 +1,6 @@
 # Kader Mehri: an interactive 3D space portfolio
 
-Pilot a small low-poly spaceship through a dark miniature galaxy, with only stars and satellites between the planets. Each of its eight planets holds one chapter of my resume: who I am, AI & automation, cloud, DevOps, engineering, career, education and contact.
+Pilot a small low-poly spaceship through a dark miniature galaxy, with only stars and satellites between the planets. Each of its eight planets holds one chapter of my resume: who I am, AI & automation, cloud, DevOps, engineering, career, education and contact. The planets' names, in big letters, turn slowly round each one, and the chase camera sits well back, so the galaxy plays like a tiny game.
 
 **Live site:** https://extaziik.github.io/resume_20026/
 
@@ -35,7 +35,7 @@ Three one-line tips appear on the first flight; replay them from the **?** contr
 
 ## Accessibility and fallbacks
 
-- All professional text is HTML (panels, labels, the classic resume), never text baked into the 3D scene, so it can be read, selected, translated and read aloud by screen readers.
+- All professional text is HTML (the panels and the classic resume), never text baked into the 3D scene, so it can be read, selected, translated and read aloud by screen readers. The only words drawn in 3D are the planet names on their rings, and those names also appear in the HTML (galaxy map, landing button, panel headings).
 - English and French versions of the interface and the resume.
 - Respects `prefers-reduced-motion`; motion can also be reduced from the galaxy map settings.
 - Graphics quality drops automatically on slow devices and can be switched manually.

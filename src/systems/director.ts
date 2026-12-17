@@ -106,7 +106,7 @@ function buildLaunch(fast: boolean) {
   const look0 = cam.look.clone();
   const closeAz = yaw + Math.PI - 0.9;
   const closeEl = 0.3;
-  const closeR = 7.6;
+  const closeR = 12;
   const closePos = fromSpherical(closeAz, closeEl, closeR, center0);
   const [az1, el1, r1] = toSpherical(closePos, lift.clone().addScaledVector(UP, FOLLOW.height));
 

@@ -23,8 +23,10 @@ export function Lights() {
 
 // ---------------------------------------------------------------------------
 // Satellites: the only things in space besides the planets and the stars.
-// They orbit the central star well above or below the flight plane, so they
-// never get in the ship's way.
+// They orbit the central star well clear of the flight plane, so they never
+// get in the ship's way, nor in front of the chase or landing cameras (which
+// sit 10-25 units above the plane): most fly below it, where the chase camera
+// looks down on them, and two fly high above.
 
 const SAT = {
   body: std('#e6e9ef', { metal: 0.35, rough: 0.42 }),
@@ -62,13 +64,13 @@ function SatelliteModel({ variant }: { variant: number }) {
 }
 
 const SATELLITES = [
-  { r: 56, y: 18, speed: 0.03, phase: 0.3, s: 1.0 },
-  { r: 88, y: -20, speed: -0.022, phase: 2.0, s: 1.2 },
-  { r: 104, y: 31, speed: 0.019, phase: 4.6, s: 1.15 },
-  { r: 120, y: 23, speed: 0.016, phase: 3.4, s: 1.35 },
-  { r: 142, y: -26, speed: -0.013, phase: 5.2, s: 1.5 },
-  { r: 168, y: 19, speed: 0.011, phase: 1.1, s: 1.45 },
-  { r: 196, y: -18, speed: -0.009, phase: 4.0, s: 1.6 },
+  { r: 56, y: -17, speed: 0.03, phase: 0.3, s: 1.0 },
+  { r: 88, y: -26, speed: -0.022, phase: 2.0, s: 1.2 },
+  { r: 104, y: 44, speed: 0.019, phase: 4.6, s: 1.15 },
+  { r: 120, y: 46, speed: 0.016, phase: 3.4, s: 1.35 },
+  { r: 142, y: -27, speed: -0.013, phase: 5.2, s: 1.5 },
+  { r: 168, y: -22, speed: 0.011, phase: 1.1, s: 1.45 },
+  { r: 196, y: -20, speed: -0.009, phase: 4.0, s: 1.6 },
 ];
 
 function OrbitingSatellite({ r, y, speed, phase, s, variant }: (typeof SATELLITES)[number] & { variant: number }) {

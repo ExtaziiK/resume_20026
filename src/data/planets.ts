@@ -80,6 +80,8 @@ export const PLANETS: PlanetDef[] = [
       bands: planetBands(HUES.violet, [0, 0.32, 0.5, 0.66, 0.86]),
     },
     frontOffset: 28,
+    // its wide orbit ring needs more room than the default frame
+    frameExtent: 1.95,
     section: 'ai',
   },
   {
