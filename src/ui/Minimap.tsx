@@ -39,46 +39,34 @@ export function Minimap({ size = 188 }: { size?: number }) {
     ctx.clearRect(0, 0, size, size);
 
     // disc
-    const g = ctx.createRadialGradient(c, c, 0, c, c, c);
-    g.addColorStop(0, 'rgba(90,70,190,0.55)');
-    g.addColorStop(0.6, 'rgba(30,36,110,0.5)');
-    g.addColorStop(1, 'rgba(14,18,64,0.2)');
-    ctx.fillStyle = g;
+    ctx.fillStyle = 'rgba(6,8,12,0.55)';
     ctx.beginPath();
     ctx.arc(c, c, c - 1, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.14)';
-    ctx.lineWidth = 1;
-    ctx.stroke();
 
-    // orbits + belt
-    ctx.strokeStyle = 'rgba(190,205,255,0.16)';
+    // faint orbit guides
+    ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+    ctx.lineWidth = 1;
     for (const r of ORBITS) {
       ctx.beginPath();
       ctx.arc(c, c, r * scale, 0, Math.PI * 2);
       ctx.stroke();
     }
-    ctx.strokeStyle = 'rgba(200,180,255,0.18)';
-    ctx.lineWidth = 18 * scale;
-    ctx.beginPath();
-    ctx.arc(c, c, 29 * scale, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.lineWidth = 1;
 
-    // core
-    const cg = ctx.createRadialGradient(c, c, 0, c, c, 14 * scale + 4);
-    cg.addColorStop(0, 'rgba(255,240,190,1)');
-    cg.addColorStop(1, 'rgba(255,180,120,0)');
+    // central star
+    const cg = ctx.createRadialGradient(c, c, 0, c, c, 12 * scale + 3);
+    cg.addColorStop(0, 'rgba(255,246,230,1)');
+    cg.addColorStop(1, 'rgba(255,230,200,0)');
     ctx.fillStyle = cg;
     ctx.beginPath();
-    ctx.arc(c, c, 14 * scale + 4, 0, Math.PI * 2);
+    ctx.arc(c, c, 12 * scale + 3, 0, Math.PI * 2);
     ctx.fill();
 
     // autopilot route
     const path = nav.path;
     if (path && s.autopilot) {
       ctx.setLineDash([3, 3]);
-      ctx.strokeStyle = 'rgba(132,247,255,0.9)';
+      ctx.strokeStyle = 'rgba(255,255,255,0.7)';
       ctx.beginPath();
       for (let i = 0; i <= 40; i++) {
         const u = nav.progress + ((1 - nav.progress) * i) / 40;
@@ -91,8 +79,8 @@ export function Minimap({ size = 188 }: { size?: number }) {
     }
 
     // dock
-    ctx.fillStyle = 'rgba(238,240,255,0.8)';
-    ctx.fillRect(X(DOCK.position[0]) - 2, Y(DOCK.position[2]) - 2, 4, 4);
+    ctx.fillStyle = 'rgba(220,224,232,0.7)';
+    ctx.fillRect(X(DOCK.position[0]) - 1.5, Y(DOCK.position[2]) - 1.5, 3, 3);
 
     // planets
     const dest = destination(s);
@@ -101,22 +89,19 @@ export function Minimap({ size = 188 }: { size?: number }) {
       const f = FRAMES[p.id];
       const x = X(f.center.x);
       const y = Y(f.center.z);
-      const r = Math.max(3.5, f.R * scale * 1.7);
+      const r = Math.max(3, f.R * scale * 1.5);
       if (p.id === dest) {
-        ctx.strokeStyle = `rgba(132,247,255,${0.4 + 0.6 * pulse})`;
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = `rgba(255,255,255,${0.35 + 0.5 * pulse})`;
+        ctx.lineWidth = 1.25;
         ctx.beginPath();
-        ctx.arc(x, y, r + 3 + pulse * 2, 0, Math.PI * 2);
+        ctx.arc(x, y, r + 3 + pulse * 1.5, 0, Math.PI * 2);
         ctx.stroke();
         ctx.lineWidth = 1;
       }
-      ctx.fillStyle = p.color2;
-      ctx.shadowColor = p.color2;
-      ctx.shadowBlur = 8;
+      ctx.fillStyle = p.color;
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
       ctx.fill();
-      ctx.shadowBlur = 0;
       if (s.focused === p.id || hover.current === p.id || s.active === p.id) {
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 1.5;
@@ -124,13 +109,6 @@ export function Minimap({ size = 188 }: { size?: number }) {
         ctx.arc(x, y, r + 1.5, 0, Math.PI * 2);
         ctx.stroke();
         ctx.lineWidth = 1;
-      }
-      if (size >= 150) {
-        ctx.fillStyle = s.visited.includes(p.id) ? '#0b0f33' : 'rgba(11,15,51,0.85)';
-        ctx.font = '700 7px "JetBrains Mono Variable", monospace';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(String(p.order), x, y + 0.5);
       }
     }
 
@@ -143,8 +121,8 @@ export function Minimap({ size = 188 }: { size?: number }) {
     ctx.translate(sx, sy);
     ctx.rotate(Math.atan2(fz, fx) + Math.PI / 2);
     ctx.fillStyle = '#ffffff';
-    ctx.shadowColor = '#84f7ff';
-    ctx.shadowBlur = 8;
+    ctx.shadowColor = 'rgba(0,0,0,0.6)';
+    ctx.shadowBlur = 4;
     ctx.beginPath();
     ctx.moveTo(0, -6);
     ctx.lineTo(4.2, 4.5);

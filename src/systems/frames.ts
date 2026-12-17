@@ -108,7 +108,7 @@ export interface PanelLayout {
 /** Must match the CSS of the planet panel (PlanetPanel.tsx) and the top bar (TopNav.tsx). */
 export function panelLayout(w: number, h: number): PanelLayout {
   if (w < 768) return { left: 0, right: 0, top: 66 / h, bottom: Math.min(0.58, (h * 0.56 + 8) / h) };
-  const pw = Math.min(480, w * 0.42) + 28;
+  const pw = Math.min(448, w * 0.4) + 28;
   return { left: 0, right: pw / w, top: 80 / h, bottom: 0 };
 }
 

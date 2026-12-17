@@ -60,16 +60,12 @@ void main(){
 }
 `;
 
+/** Near-black space with a faint, colourless milky way for depth. */
 export const SKY_FRAG = /* glsl */ `
 uniform vec3 uTop;
 uniform vec3 uHorizon;
 uniform vec3 uBottom;
 uniform vec3 uBand;
-uniform vec3 uPink;
-uniform vec3 uTeal;
-uniform vec3 uLav;
-uniform vec3 uCoral;
-uniform vec3 uBlue;
 varying vec3 vDir;
 ${NOISE}
 void main(){
@@ -78,31 +74,11 @@ void main(){
   vec3 col = mix(uHorizon, uTop, smoothstep(0.0, 0.9, h));
   col = mix(col, uBottom, smoothstep(0.0, 0.85, -h));
 
-  // soft galactic band
   vec3 bn = normalize(vec3(0.32, 1.0, -0.4));
   float bd = dot(d, bn);
-  float band = exp(-bd * bd / 0.06);
-  float bandN = fbm(d * 3.0 + 4.0) * 0.5 + 0.5;
-  col += uBand * band * (0.25 + 0.75 * bandN) * 0.5;
-
-  // nebula clouds
-  float n1 = fbm(d * 1.5 + vec3(1.7, 0.3, 2.9));
-  float n2 = fbm(d * 2.1 + vec3(-4.1, 2.2, 0.7));
-  float n3 = fbm(d * 2.8 + vec3(8.3, -1.4, 5.2));
-  float n4 = fbm(d * 1.2 + vec3(-2.5, 6.1, -3.3));
-  float m1 = smoothstep(0.02, 0.62, n1);
-  float m2 = smoothstep(0.08, 0.66, n2);
-  float m3 = smoothstep(0.10, 0.72, n3);
-  float m4 = smoothstep(0.15, 0.7, n4);
-  col += uPink * m1 * 0.42;
-  col += uTeal * m2 * 0.30;
-  col += uLav * m3 * (0.22 + band * 0.25);
-  col += uBlue * m4 * 0.30;
-  col += uCoral * pow(m1 * m2, 1.4) * 0.45;
-
-  // tiny dust lanes
-  float lanes = smoothstep(0.35, 0.75, fbm(d * 6.0 + 11.0));
-  col *= 1.0 - lanes * 0.18 * band;
+  float band = exp(-bd * bd / 0.05);
+  float n = fbm(d * 3.2 + 4.0) * 0.5 + 0.5;
+  col += uBand * band * (0.3 + 0.7 * n);
 
   gl_FragColor = vec4(col, 1.0);
 }

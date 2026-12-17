@@ -1,7 +1,11 @@
 import { Vector3 } from 'three';
 import { dirFromLatLon } from '../lib/math';
+import { HUES, shade } from './palette';
 import { PLANET_BY_ID } from './planets';
 import type { L10n, PlanetId } from './types';
+
+/** Career stations brighten towards the present: pale amber → full amber for the current role. */
+const CAREER_TONES = [shade(HUES.amber, 0.84, 0.4), shade(HUES.amber, 0.76, 0.55), shade(HUES.amber, 0.68, 0.75), HUES.amber];
 
 /**
  * Named points of interest on planets, in planet-local space (front = +Z).
@@ -35,10 +39,10 @@ export const ANCHORS: Anchor[] = [
   anchor('cloud', 'gcp', at('cloud', 10, 58, 1.95), 3.2, s('GCP'), '#3ee6a0'),
 
   // Career — four stations rising from left to right
-  anchor('career', 'support', at('career', -6, -75, 1.85), 3.6, s('2021 · Support Engineer'), '#4cc9ff'),
-  anchor('career', 'lead', at('career', 6, -36, 1.95), 4.2, s('2022 · Lead Support Engineer'), '#3ee6a0'),
-  anchor('career', 'senior-cloud', at('career', 18, 36, 1.95), 5.0, s('2023 · Senior Cloud Support Engineer'), '#b69cff'),
-  anchor('career', 'design-support', at('career', 30, 75, 1.9), 6.2, s('2026 · Design Support Engineer'), '#ffb347'),
+  anchor('career', 'support', at('career', -6, -75, 1.85), 3.6, s('2021 · Support Engineer'), CAREER_TONES[0]),
+  anchor('career', 'lead', at('career', 6, -36, 1.95), 4.2, s('2022 · Lead Support Engineer'), CAREER_TONES[1]),
+  anchor('career', 'senior-cloud', at('career', 18, 36, 1.95), 5.0, s('2023 · Senior Cloud Support Engineer'), CAREER_TONES[2]),
+  anchor('career', 'design-support', at('career', 30, 75, 1.9), 6.2, s('2026 · Design Support Engineer'), CAREER_TONES[3]),
 
   // AI & Automation — three connected hubs
   anchor('ai', 'ai', at('ai', 30, -50, 1.02), 3.6, s('Generative AI', 'IA générative'), '#ff6fb5'),

@@ -17,8 +17,8 @@ import { SKY_FRAG, SKY_VERT } from './shaders';
 const c = (hex: string) => ({ value: new Color(hex) });
 
 /**
- * The nebula sky is expensive noise, so it is rendered ONCE into a cube map
- * and used as the scene background (zero per-frame cost).
+ * Dark space, rendered ONCE into a cube map and used as the scene background
+ * (zero per-frame cost). The stars are a separate layer (Starfield).
  */
 export function Sky({ size = 512 }: { size?: number }) {
   const gl = useThree((s) => s.gl);
@@ -30,15 +30,10 @@ export function Sky({ size = 512 }: { size?: number }) {
     const skyScene = new Scene();
     const mat = new ShaderMaterial({
       uniforms: {
-        uTop: c('#0e1446'),
-        uHorizon: c('#2a2370'),
-        uBottom: c('#0b1038'),
-        uBand: c('#9a7dff'),
-        uPink: c('#ff5fae'),
-        uTeal: c('#21d4e0'),
-        uLav: c('#b79bff'),
-        uCoral: c('#ff8a66'),
-        uBlue: c('#2f6bff'),
+        uTop: c('#030408'),
+        uHorizon: c('#070910'),
+        uBottom: c('#020306'),
+        uBand: c('#0c0e14'),
       },
       vertexShader: SKY_VERT,
       fragmentShader: SKY_FRAG,

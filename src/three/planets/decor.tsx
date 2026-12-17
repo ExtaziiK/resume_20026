@@ -162,8 +162,8 @@ export function FlowArc({
 
 /** Floating rock island with a flat top; children sit on the top. */
 export function FloatingIsland({
-  top = '#7cf0c8',
-  rock = '#8a7fc9',
+  top = '#eef0f4',
+  rock = '#6f7584',
   radius = 1.5,
   seed = 1,
   children,
@@ -182,7 +182,7 @@ export function FloatingIsland({
   );
 }
 
-export function ServerRack({ h = 1, body = '#eef0ff', led = '#2de2e6', phase = 0, ...props }: GroupProps & { h?: number; body?: string; led?: string; phase?: number }) {
+export function ServerRack({ h = 1, body = '#eceef3', led = '#ffffff', phase = 0, ...props }: GroupProps & { h?: number; body?: string; led?: string; phase?: number }) {
   const slots = Math.max(1, Math.round(h / 0.26));
   return (
     <group {...props}>
@@ -202,13 +202,13 @@ export function ServerRack({ h = 1, body = '#eef0ff', led = '#2de2e6', phase = 0
   );
 }
 
-export function Satellite({ color = '#ff8fc7', panel = '#4d6bff', ...props }: GroupProps & { color?: string; panel?: string }) {
+export function Satellite({ color = '#ffffff', panel = '#1b2232', ...props }: GroupProps & { color?: string; panel?: string }) {
   return (
     <group {...props}>
-      <mesh geometry={G.box} material={std('#f4f3ff', { metal: 0.35, rough: 0.4 })} scale={[0.5, 0.5, 0.7]} raycast={noRaycast} />
+      <mesh geometry={G.box} material={std('#e6e9ef', { metal: 0.35, rough: 0.4 })} scale={[0.5, 0.5, 0.7]} raycast={noRaycast} />
       <mesh geometry={G.box} material={std(panel, { metal: 0.5, rough: 0.3 })} scale={[1.3, 0.05, 0.46]} position-x={0.95} raycast={noRaycast} />
       <mesh geometry={G.box} material={std(panel, { metal: 0.5, rough: 0.3 })} scale={[1.3, 0.05, 0.46]} position-x={-0.95} raycast={noRaycast} />
-      <mesh geometry={G.cyl6} material={std('#d6d9f5')} scale={[0.03, 0.5, 0.03]} position-y={0.45} raycast={noRaycast} />
+      <mesh geometry={G.cyl6} material={std('#a3aab6')} scale={[0.03, 0.5, 0.03]} position-y={0.45} raycast={noRaycast} />
       <Blink color={color} position={[0, 0.72, 0]} size={0.07} speed={2.5} />
     </group>
   );

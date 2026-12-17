@@ -21,7 +21,7 @@ export function SkipLink() {
   return (
     <a
       href="#resume"
-      className="sr-only-focusable fixed left-3 top-3 z-[80] rounded-xl bg-white px-4 py-2 text-sm font-semibold text-[#0b0f33]"
+      className="sr-only-focusable fixed left-3 top-3 z-[80] rounded-xl bg-white px-4 py-2 text-sm font-semibold text-[#0b0d12]"
       onClick={(e) => {
         e.preventDefault();
         openClassic();

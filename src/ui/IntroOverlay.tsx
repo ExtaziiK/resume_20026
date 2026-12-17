@@ -5,9 +5,9 @@ import { ui } from '../data/ui';
 import { getState, openClassic, useStore } from '../state/store';
 import { startExploration, startTour } from '../systems/director';
 import { useT } from './hooks';
-import { IconBook, IconPlay, IconRocket } from './icons';
+import { IconArrowRight, IconPlay } from './icons';
 
-/** Cinematic title card. The galaxy keeps slowly turning behind it. */
+/** Title card over the slowly turning galaxy. */
 export function IntroOverlay() {
   const t = useT();
   const phase = useStore((s) => s.phase);
@@ -21,8 +21,7 @@ export function IntroOverlay() {
     const el = root.current;
     if (!el || getState().reducedMotion) return;
     const ctx = gsap.context(() => {
-      gsap.from('[data-reveal]', { y: 26, opacity: 0, duration: 1, stagger: 0.1, ease: 'power3.out', delay: 0.15 });
-      gsap.from('[data-name] span', { yPercent: 60, opacity: 0, duration: 1.1, stagger: 0.035, ease: 'power4.out', delay: 0.25 });
+      gsap.from('[data-reveal]', { y: 16, opacity: 0, duration: 0.9, stagger: 0.08, ease: 'power3.out', delay: 0.1 });
     }, el);
     return () => ctx.revert();
   }, []);
@@ -38,73 +37,62 @@ export function IntroOverlay() {
       setGone(true);
       return;
     }
-    const tw = gsap.to(el, { opacity: 0, y: -30, scale: 0.98, duration: 0.7, ease: 'power2.in', onComplete: () => setGone(true) });
+    const tw = gsap.to(el, { opacity: 0, y: -20, duration: 0.6, ease: 'power2.in', onComplete: () => setGone(true) });
     return () => {
       tw.kill();
     };
   }, [phase, gone]);
 
   if (gone) return null;
-  const name = 'KADER MEHRI';
 
   return (
-    <section aria-labelledby="intro-title" className="no-print pointer-events-none fixed inset-0 z-20 flex items-center justify-center px-5 pt-16">
+    <section aria-labelledby="intro-title" className="no-print pointer-events-none fixed inset-0 z-20 flex items-center justify-center px-6 pt-14">
       <div
         aria-hidden="true"
         className="absolute inset-0"
-        style={{ background: 'radial-gradient(ellipse 60% 55% at 50% 52%, rgba(8,11,43,0.62) 0%, rgba(8,11,43,0.25) 55%, rgba(8,11,43,0) 80%)' }}
+        style={{ background: 'radial-gradient(ellipse 55% 50% at 50% 52%, rgba(5,6,10,0.7) 0%, rgba(5,6,10,0.3) 60%, rgba(5,6,10,0) 85%)' }}
       />
-      <div ref={root} className="pointer-events-auto relative max-w-3xl text-center">
-        <p data-reveal className="eyebrow mb-4">
-          {t(ui.intro.eyebrow)}
-        </p>
-        <h1 id="intro-title" data-name className="font-display text-[clamp(2.8rem,10vw,6.6rem)] font-extrabold leading-[0.95] tracking-tight">
-          {name.split('').map((c, i) => (
-            <span key={i} className="gradient-text inline-block" style={{ whiteSpace: 'pre' }}>
-              {c}
-            </span>
-          ))}
+      <div ref={root} className="pointer-events-auto relative max-w-2xl text-center">
+        <h1 id="intro-title" data-reveal className="text-[clamp(2.4rem,8vw,4.75rem)] font-semibold leading-none tracking-[-0.02em] text-white">
+          {profile.name}
         </h1>
-        <p data-reveal className="mt-4 font-display text-xl font-semibold text-white md:text-2xl">
-          {t(profile.title)}
-        </p>
-        <p data-reveal className="mt-1 font-mono text-sm tracking-wide text-[#a9e9ff] md:text-base">
-          {t(profile.specialties)} · {t(profile.location)}
-        </p>
-        <p data-reveal className="mx-auto mt-4 max-w-xl text-base text-[#d5dbff] md:text-lg">
-          {t(profile.tagline)}
+        <p data-reveal className="mt-4 text-base font-medium text-[#c3c9d3] md:text-lg">
+          <span className="block sm:inline">{t(profile.title)}</span>
+          <span className="mx-2 hidden text-[#808897] sm:inline">·</span>
+          <span className="mt-1 block text-[#9aa2b0] sm:mt-0 sm:inline sm:text-[#c3c9d3]">{t(profile.specialties)}</span>
         </p>
 
-        <div data-reveal className="mx-auto mt-7 max-w-md rounded-2xl border border-white/10 bg-white/[0.04] px-5 py-3 backdrop-blur-sm">
-          <p className="font-display text-lg font-semibold text-white">{t(ui.intro.welcome)}</p>
-          <p className="text-sm text-[#c9d2ff]">{t(ui.intro.mission)}</p>
+        <div data-reveal className="mx-auto mt-10 max-w-md">
+          <p className="text-lg font-medium text-white md:text-xl">{t(ui.intro.welcome)}</p>
+          <p className="mt-1 text-[15px] text-[#9aa2b0]">{t(ui.intro.mission)}</p>
         </div>
 
-        <div data-reveal className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <button ref={startBtn} type="button" className="btn btn-primary btn-lg min-w-[240px] uppercase tracking-wider" disabled={!ready} onClick={() => void startExploration()}>
+        <div data-reveal className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <button
+            ref={startBtn}
+            type="button"
+            className="btn btn-primary btn-lg min-w-[230px] font-semibold uppercase tracking-[0.08em]"
+            disabled={!ready}
+            onClick={() => void startExploration()}
+          >
             {ready ? (
-              <>
-                <IconRocket /> {t(ui.intro.start)}
-              </>
+              t(ui.intro.start)
             ) : (
               <>
-                <span className="spin inline-block h-4 w-4 rounded-full border-2 border-[#0b0f33]/30 border-t-[#0b0f33]" />
+                <span className="spin inline-block h-4 w-4 rounded-full border-2 border-[#0b0d12]/25 border-t-[#0b0d12]" />
                 {t(ui.intro.preparing)}
               </>
             )}
           </button>
           <button type="button" className="btn btn-soft btn-lg" disabled={!ready} onClick={() => startTour(0)}>
-            <IconPlay /> {t(ui.intro.tour)}
+            <IconPlay size={16} /> {t(ui.intro.tour)}
           </button>
         </div>
-        <div data-reveal className="mt-3">
-          <button type="button" className="btn btn-ghost btn-sm text-[#c9d2ff]" onClick={() => openClassic()}>
-            <IconBook size={16} /> {t(ui.intro.classic)}
+        <div data-reveal className="mt-4">
+          <button type="button" className="inline-flex items-center gap-1.5 text-sm text-[#9aa2b0] underline-offset-4 hover:text-white hover:underline" onClick={() => openClassic()}>
+            {t(ui.intro.classic)} <IconArrowRight size={14} />
           </button>
         </div>
-        <p data-reveal className="mx-auto mt-5 max-w-md text-xs text-[#9aa6dd]">
-          {t(ui.intro.hint)}
-        </p>
       </div>
     </section>
   );

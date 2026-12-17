@@ -17,13 +17,17 @@ import { world } from '../../state/runtime';
 import { G, gearGeometry, glow, noRaycast, std } from '../kit';
 import { Blink, Bob, FlowArc, OnSurface, Orbit, scatter, Spin, SurfaceInstances } from './decor';
 import { PlanetShell, type PlanetCtx } from './PlanetShell';
+import { planetTone } from '../../data/planets';
+
+/** Every colour on this planet is a shade of its hue (see data/palette.ts). */
+const C = planetTone('ai');
 
 const gearBig = gearGeometry(12, 0.9, 0.76, 0.26, 0.26);
 const gearSmall = gearGeometry(8, 0.52, 0.42, 0.14, 0.24);
 const gearOrbit = gearGeometry(10, 0.7, 0.58, 0.22, 0.22);
 
 const wireMat = new MeshBasicMaterial({
-  color: new Color('#c9a7ff').multiplyScalar(1.6),
+  color: new Color(C('#c9a7ff')).multiplyScalar(1.6),
   wireframe: true,
   transparent: true,
   opacity: 0.75,
@@ -60,8 +64,8 @@ function NeuralNetwork({ R }: { R: number }) {
     });
     const pos: number[] = [];
     const col: number[] = [];
-    const a = new Color('#ff6fb5').multiplyScalar(1.4);
-    const b = new Color('#8fe9ff').multiplyScalar(1.4);
+    const a = new Color(C('#ff6fb5')).multiplyScalar(1.4);
+    const b = new Color(C('#8fe9ff')).multiplyScalar(1.4);
     for (const [i, j] of pairs) {
       pos.push(pts[i].x, pts[i].y, pts[i].z, pts[j].x, pts[j].y, pts[j].z);
       col.push(a.r, a.g, a.b, b.r, b.g, b.b);
@@ -91,7 +95,7 @@ function NeuralNetwork({ R }: { R: number }) {
       const s = 0.16 + (i % 3) * 0.05;
       m.makeScale(s, s, s).setPosition(p);
       nodeRef.current.setMatrixAt(i, m);
-      nodeRef.current.setColorAt(i, c.set(i % 2 ? '#ff8fd0' : '#b69cff'));
+      nodeRef.current.setColorAt(i, c.set(i % 2 ? C('#ff8fd0') : C('#b69cff')));
     });
     nodeRef.current.instanceMatrix.needsUpdate = true;
     if (nodeRef.current.instanceColor) nodeRef.current.instanceColor.needsUpdate = true;
@@ -118,7 +122,7 @@ function NeuralNetwork({ R }: { R: number }) {
     <Spin speed={0.035}>
       <instancedMesh ref={nodeRef} args={[G.ico0, nodeMat, nodes.length]} raycast={noRaycast} />
       <lineSegments geometry={linkGeo} material={linkMat} raycast={noRaycast} />
-      <instancedMesh ref={pulseRef} args={[G.ico0, glow('#ffffff', 3), PULSES]} frustumCulled={false} raycast={noRaycast} />
+      <instancedMesh ref={pulseRef} args={[G.ico0, glow(C('#ffffff'), 3), PULSES]} frustumCulled={false} raycast={noRaycast} />
     </Spin>
   );
 }
@@ -140,11 +144,11 @@ function AIDecor({ R, body }: PlanetCtx) {
 
       {/* AI hub — generative AI core */}
       <OnSurface body={body} at={ai.pos}>
-        <mesh geometry={G.hex} material={std('#efe6ff')} scale={[0.95, 0.4, 0.95]} position-y={0.2} raycast={noRaycast} />
-        <mesh geometry={G.hex} material={glow('#ff6fb5', 2.2)} scale={[0.98, 0.05, 0.98]} position-y={0.42} raycast={noRaycast} />
+        <mesh geometry={G.hex} material={std(C('#efe6ff'))} scale={[0.95, 0.4, 0.95]} position-y={0.2} raycast={noRaycast} />
+        <mesh geometry={G.hex} material={glow(C('#ff6fb5'), 2.2)} scale={[0.98, 0.05, 0.98]} position-y={0.42} raycast={noRaycast} />
         <Bob amp={0.16} speed={1.4} position-y={1.75}>
           <Spin speed={0.5}>
-            <mesh geometry={G.dodeca} material={std('#ffb3e2', { emissive: '#ff6fb5', ei: 1.5, rough: 0.3 })} scale={0.6} raycast={noRaycast} />
+            <mesh geometry={G.dodeca} material={std(C('#ffb3e2'), { emissive: C('#ff6fb5'), ei: 1.5, rough: 0.3 })} scale={0.6} raycast={noRaycast} />
           </Spin>
           <Spin speed={-0.32} axis="x">
             <mesh geometry={G.ico1} material={wireMat} scale={1.02} raycast={noRaycast} />
@@ -154,61 +158,61 @@ function AIDecor({ R, body }: PlanetCtx) {
 
       {/* Automation hub — meshing gears */}
       <OnSurface body={body} at={auto.pos} spin={0.3}>
-        <mesh geometry={G.box} material={std('#f6efff')} scale={[1.7, 0.36, 0.9]} position-y={0.18} raycast={noRaycast} />
-        <mesh geometry={G.box} material={glow('#ffb347', 2.2)} scale={[1.72, 0.05, 0.92]} position-y={0.38} raycast={noRaycast} />
+        <mesh geometry={G.box} material={std(C('#f6efff'))} scale={[1.7, 0.36, 0.9]} position-y={0.18} raycast={noRaycast} />
+        <mesh geometry={G.box} material={glow(C('#ffb347'), 2.2)} scale={[1.72, 0.05, 0.92]} position-y={0.38} raycast={noRaycast} />
         <group position={[-0.35, 1.38, 0]}>
           <Spin speed={0.8} axis="z">
-            <mesh geometry={gearBig} material={std('#ffb347', { metal: 0.3, rough: 0.45 })} raycast={noRaycast} />
+            <mesh geometry={gearBig} material={std(C('#ffb347'), { metal: 0.3, rough: 0.45 })} raycast={noRaycast} />
           </Spin>
         </group>
         <group position={[0.93, 0.98, 0.04]}>
           <Spin speed={-1.2} axis="z" rotation-z={0.2}>
-            <mesh geometry={gearSmall} material={std('#ff6fb5', { metal: 0.3, rough: 0.45 })} raycast={noRaycast} />
+            <mesh geometry={gearSmall} material={std(C('#ff6fb5'), { metal: 0.3, rough: 0.45 })} raycast={noRaycast} />
           </Spin>
         </group>
       </OnSurface>
 
       {/* Engineering hub — tower with dish */}
       <OnSurface body={body} at={eng.pos}>
-        <mesh geometry={G.box} material={std('#eef4ff')} scale={[0.9, 0.7, 0.9]} position-y={0.35} raycast={noRaycast} />
-        <mesh geometry={G.box} material={std('#d8e4ff')} scale={[0.6, 0.8, 0.6]} position-y={1.1} raycast={noRaycast} />
-        <mesh geometry={G.box} material={glow('#2de2e6', 2.4)} scale={[0.62, 0.06, 0.62]} position-y={0.9} raycast={noRaycast} />
-        <mesh geometry={G.cone4} material={std('#a9c4ff')} scale={[0.42, 0.6, 0.42]} position-y={1.8} raycast={noRaycast} />
-        <Blink color="#2de2e6" position-y={2.2} size={0.1} speed={2.2} />
+        <mesh geometry={G.box} material={std(C('#eef4ff'))} scale={[0.9, 0.7, 0.9]} position-y={0.35} raycast={noRaycast} />
+        <mesh geometry={G.box} material={std(C('#d8e4ff'))} scale={[0.6, 0.8, 0.6]} position-y={1.1} raycast={noRaycast} />
+        <mesh geometry={G.box} material={glow(C('#2de2e6'), 2.4)} scale={[0.62, 0.06, 0.62]} position-y={0.9} raycast={noRaycast} />
+        <mesh geometry={G.cone4} material={std(C('#a9c4ff'))} scale={[0.42, 0.6, 0.42]} position-y={1.8} raycast={noRaycast} />
+        <Blink color={C('#2de2e6')} position-y={2.2} size={0.1} speed={2.2} />
       </OnSurface>
 
       {/* data streams between AI, automation and engineering */}
-      <FlowArc from={tops[0]} to={tops[1]} color="#ff6fb5" lift={1.25} packets={4} speed={0.3} />
-      <FlowArc from={tops[1]} to={tops[2]} color="#ffb347" lift={1.25} packets={4} speed={0.34} />
-      <FlowArc from={tops[2]} to={tops[0]} color="#2de2e6" lift={1.3} packets={4} speed={0.27} />
+      <FlowArc from={tops[0]} to={tops[1]} color={C('#ff6fb5')} lift={1.25} packets={4} speed={0.3} />
+      <FlowArc from={tops[1]} to={tops[2]} color={C('#ffb347')} lift={1.25} packets={4} speed={0.34} />
+      <FlowArc from={tops[2]} to={tops[0]} color={C('#2de2e6')} lift={1.3} packets={4} speed={0.27} />
 
       {/* violet crystal shards */}
       <SurfaceInstances
         body={body}
         items={shards}
         geometry={G.tet}
-        material={std('#ffffff', { emissive: '#8f6bff', ei: 0.5 })}
+        material={std(C('#ffffff'), { emissive: C('#8f6bff'), ei: 0.5 })}
         size={[0.35, 0.5, 0.35]}
         offset={0.18}
-        tint={['#c9a7ff', '#ff9bd6', '#8fb8ff']}
+        tint={[C('#c9a7ff'), C('#ff9bd6'), C('#8fb8ff')]}
       />
 
       {/* floating mechanical structures */}
       <Orbit radius={R * 2.0} speed={0.11} tilt={0.42} phase={1}>
         <Spin speed={1.1} axis="z">
-          <mesh geometry={gearOrbit} material={std('#d6c3ff', { metal: 0.35, rough: 0.4 })} raycast={noRaycast} />
+          <mesh geometry={gearOrbit} material={std(C('#d6c3ff'), { metal: 0.35, rough: 0.4 })} raycast={noRaycast} />
         </Spin>
       </Orbit>
       <Orbit radius={R * 2.2} speed={-0.08} tilt={-0.3} tiltZ={0.25} phase={3.6}>
         <Spin speed={-0.9} axis="x">
-          <mesh geometry={gearOrbit} material={std('#ffc2e4', { metal: 0.35, rough: 0.4 })} scale={0.8} raycast={noRaycast} />
+          <mesh geometry={gearOrbit} material={std(C('#ffc2e4'), { metal: 0.35, rough: 0.4 })} scale={0.8} raycast={noRaycast} />
         </Spin>
       </Orbit>
 
       {/* thin halo ring */}
       <group rotation={[Math.PI / 2 + 0.32, 0, 0.18]}>
         <Spin speed={0.08} axis="z">
-          <mesh geometry={G.torusThin} material={glow('#ff8fd0', 1.6, { additive: true, opacity: 0.7 })} scale={R * 1.78} raycast={noRaycast} />
+          <mesh geometry={G.torusThin} material={glow(C('#ff8fd0'), 1.6, { additive: true, opacity: 0.7 })} scale={R * 1.78} raycast={noRaycast} />
         </Spin>
       </group>
     </>

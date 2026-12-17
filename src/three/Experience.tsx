@@ -6,7 +6,7 @@ import { getState, setState, showToast, useStore } from '../state/store';
 import { ui } from '../data/ui';
 import { Core } from './Core';
 import { Effects } from './Effects';
-import { Asteroids, DistantPlanets, HomeDock, Lights, OrbitRings, RouteCrumbs, SpaceDust } from './Environment';
+import { HomeDock, Lights, RouteCrumbs, Satellites, SpaceDust } from './Environment';
 import { Planets } from './Planets';
 import { baseFov } from '../systems/frames';
 import { CameraRig, FlightLoop, PointerControls, ScreenProjector } from './Rig';
@@ -62,24 +62,22 @@ export default function Experience() {
       onCreated={({ gl, camera }) => {
         gl.toneMapping = NeutralToneMapping;
         gl.toneMappingExposure = 1;
-        gl.setClearColor('#0d1240');
+        gl.setClearColor('#05060a');
         (camera as PerspectiveCamera).lookAt(0, -10, 0);
       }}
       frameloop={paused ? 'never' : 'always'}
       aria-hidden
     >
       <Sky size={high ? 1024 : 512} />
-      <Starfield count={high ? 3400 : 1800} />
+      <Starfield count={high ? 4200 : 2200} />
       <Lights />
       <Core />
-      <OrbitRings />
-      <DistantPlanets />
-      <Asteroids />
+      <Satellites />
       <HomeDock />
       <Planets />
       <Spaceship />
       <RouteCrumbs />
-      <SpaceDust count={high ? 320 : 160} />
+      <SpaceDust count={high ? 260 : 140} />
 
       <FlightLoop />
       <CameraRig />

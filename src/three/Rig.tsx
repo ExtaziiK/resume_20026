@@ -23,14 +23,14 @@ import {
   UP,
   viewport,
 } from '../systems/frames';
-import { formatDistance, overlay, setData, setVisible } from '../ui/overlayRegistry';
+import { overlay, setData, setVisible } from '../ui/overlayRegistry';
 import { PRIORITY } from './priorities';
 
 // ---------------------------------------------------------------------------
 // Flight loop: clocks, physics, proximity → store.
 
 export function FlightLoop() {
-  const last = useRef({ nearbyAt: 0, boundary: false });
+  const last = useRef({ boundary: false });
   useFrame((_, rawDt) => {
     const dt = Math.min(rawDt, 0.05);
     const s = getState();
@@ -40,18 +40,11 @@ export function FlightLoop() {
 
     let boundary = false;
     if (s.phase === 'flying') {
-      if (ship.controlled && !s.autopilot) boundary = stepFlight(dt, world.time).boundary;
+      if (ship.controlled && !s.autopilot) boundary = stepFlight(dt).boundary;
       ship.shake = Math.max(0, ship.shake - dt * 2.2);
 
-      const { focus, list } = computeProximity(s.focused);
+      const focus = computeProximity(s.focused);
       if (focus !== s.focused) setState({ focused: focus });
-      if (world.time - last.current.nearbyAt > 0.25) {
-        last.current.nearbyAt = world.time;
-        const nearby = list.slice(0, 3).map(({ id, dist }) => ({ id, dist: Math.max(0, Math.round(dist)) }));
-        const prev = s.nearby;
-        const changed = nearby.length !== prev.length || nearby.some((n, i) => n.id !== prev[i]?.id || n.dist !== prev[i]?.dist);
-        if (changed) setState({ nearby });
-      }
     }
     if (boundary !== last.current.boundary) {
       last.current.boundary = boundary;
@@ -265,8 +258,6 @@ export function PointerControls() {
 
 export function ScreenProjector() {
   const v = useMemo(() => ({ p: new Vector3(), fwd: new Vector3(), d: new Vector3(), n: new Vector3() }), []);
-  const lastText = useRef(0);
-
   useFrame((state) => {
     const camera = state.camera as PerspectiveCamera;
     const s = getState();
@@ -275,8 +266,6 @@ export function ScreenProjector() {
     camera.getWorldDirection(v.fwd);
     const overlaysOpen = s.mapOpen || s.classic.open;
     const showLabels = (s.phase === 'flying' || s.phase === 'launching') && !overlaysOpen;
-    const updateText = world.time - lastText.current > 0.25;
-    if (updateText) lastText.current = world.time;
     const target = s.phase === 'flying' || s.phase === 'intro' ? destination(s) : null;
 
     // edge arrow towards the destination when it is off-screen
@@ -309,7 +298,6 @@ export function ScreenProjector() {
           const y = clamp((-ey * 0.5 + 0.5) * H, 120, H - (s.isTouch ? 250 : 120));
           arrow.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-50%)`;
           arrow.style.setProperty('--angle', `${Math.atan2(-ey, ex).toFixed(3)}rad`);
-          if (updateText && overlay.arrowDist) overlay.arrowDist.textContent = formatDistance(ship.pos.distanceTo(f.center) - f.R);
         }
       }
       setVisible(arrow, show);
@@ -318,8 +306,8 @@ export function ScreenProjector() {
 
     // planet labels
     for (const f of FRAME_LIST) {
-      const slot = overlay.labels.get(f.id);
-      if (!slot) continue;
+      const el = overlay.labels.get(f.id);
+      if (!el) continue;
       v.p.copy(f.center);
       v.p.y += f.R * 1.28 + 1.8;
       v.d.subVectors(v.p, camera.position);
@@ -332,15 +320,14 @@ export function ScreenProjector() {
         vis = x > -120 && x < W + 120 && y > -60 && y < H + 60;
         if (vis) {
           const scale = clamp(80 / dist, 0.74, 1.06);
-          slot.root.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-100%) scale(${scale.toFixed(3)})`;
+          el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-100%) scale(${scale.toFixed(3)})`;
           const fade = s.phase === 'flying' ? clamp((360 - dist) / 140, 0.45, 1) : 0.85;
-          slot.root.style.opacity = fade.toFixed(2);
-          if (updateText && slot.dist) slot.dist.textContent = formatDistance(ship.pos.distanceTo(f.center) - f.R);
+          el.style.opacity = fade.toFixed(2);
         }
       }
-      setVisible(slot.root, vis);
-      setData(slot.root, 'focused', s.focused === f.id && s.phase === 'flying');
-      setData(slot.root, 'target', target === f.id);
+      setVisible(el, vis);
+      setData(el, 'focused', s.focused === f.id && s.phase === 'flying');
+      setData(el, 'target', target === f.id);
     }
 
     // hotspots on the landed planet

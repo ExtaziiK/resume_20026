@@ -74,16 +74,17 @@ export function PlanetShell({ id, children }: { id: PlanetId; children?: (ctx: P
 
   useFrame((_, dt) => {
     const s = getState();
-    const target =
-      s.focused === id || world.hover === id || s.autopilot === id || (s.active === id && s.phase === 'landing')
+    // Calm once landed: the panel is the focus then, not the glow.
+    const landedHere = s.active === id && (s.phase === 'landed' || s.phase === 'takingOff');
+    const target = landedHere
+      ? 0.2
+      : s.focused === id || world.hover === id || s.autopilot === id || (s.active === id && s.phase === 'landing')
         ? 1
-        : s.active === id
-          ? 0.35
-          : 0;
+        : 0;
     hl.current = damp(hl.current, target, 3, Math.min(dt, 0.05));
-    const pulse = target === 1 ? 0.12 * Math.sin(world.time * 3.2) : 0;
-    rim.uniforms.uIntensity.value = 0.75 + hl.current * (0.85 + pulse);
-    halo.uniforms.uIntensity.value = 0.32 + hl.current * (0.55 + pulse);
+    const pulse = target === 1 ? 0.08 * Math.sin(world.time * 3.2) : 0;
+    rim.uniforms.uIntensity.value = 0.5 + hl.current * (0.55 + pulse);
+    halo.uniforms.uIntensity.value = 0.14 + hl.current * (0.26 + pulse);
   });
 
   const ctx = useMemo(() => ({ R: f.R, def, body }), [f.R, def, body]);
@@ -116,8 +117,8 @@ export function PlanetShell({ id, children }: { id: PlanetId; children?: (ctx: P
 }
 
 const padRing = new RingGeometry(1.02, 1.16, 6, 1);
-const padMat = std('#eef0ff', { rough: 0.6 });
-const padInner = std('#c9cdf2', { rough: 0.7 });
+const padMat = std('#e6e9ef', { rough: 0.6 });
+const padInner = std('#c3c8d2', { rough: 0.7 });
 
 function LandingPad({ R, color }: { R: number; color: string }) {
   const lights = useMemo(

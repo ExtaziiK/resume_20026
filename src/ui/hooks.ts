@@ -40,6 +40,25 @@ export function useRaf(fn: (t: number) => void, active = true) {
   }, [active]);
 }
 
+type KeyLayout = Record<'KeyW' | 'KeyA' | 'KeyS' | 'KeyD' | 'KeyE' | 'KeyM' | 'KeyT', string>;
+const QWERTY: KeyLayout = { KeyW: 'W', KeyA: 'A', KeyS: 'S', KeyD: 'D', KeyE: 'E', KeyM: 'M', KeyT: 'T' };
+
+/** The real key labels (e.g. Z Q S D on AZERTY) when the browser can tell. */
+export function useKeyLabels(): KeyLayout {
+  const [labels, setLabels] = useState<KeyLayout>(QWERTY);
+  useEffect(() => {
+    const kb = (navigator as Navigator & { keyboard?: { getLayoutMap?: () => Promise<Map<string, string>> } }).keyboard;
+    kb?.getLayoutMap?.()
+      .then((map) => {
+        const out = { ...QWERTY };
+        for (const code of Object.keys(QWERTY) as (keyof KeyLayout)[]) out[code] = (map.get(code) ?? QWERTY[code]).toUpperCase();
+        setLabels(out);
+      })
+      .catch(() => undefined);
+  }, []);
+  return labels;
+}
+
 /** Blur a button after a mouse click so keyboard flight keys keep working (keeps focus rings for keyboard users). */
 export function blurOnMouse(e: { detail: number; currentTarget: HTMLElement }) {
   if (e.detail > 0) e.currentTarget.blur();

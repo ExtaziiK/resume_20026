@@ -3,47 +3,44 @@ import type { Bullet, Experience, L10n } from '../data/types';
 import { ui } from '../data/ui';
 import { useT } from './hooks';
 
-export function Section({ title, children, className = '' }: { title: ReactNode; children: ReactNode; className?: string }) {
+export function Section({ title, children }: { title: ReactNode; children: ReactNode }) {
   return (
-    <section className={`mt-6 ${className}`}>
+    <section className="mt-7 first:mt-0">
       <h3 className="eyebrow mb-3">{title}</h3>
       {children}
     </section>
   );
 }
 
-export function Bullets({ items, accent = '#84f7ff' }: { items: Bullet[]; accent?: string }) {
+export function Bullets({ items }: { items: Bullet[] }) {
   const t = useT();
   return (
     <ul className="space-y-2.5">
       {items.map((b, i) => (
-        <li key={i} className="flex gap-2.5 text-[14px] leading-relaxed text-[#d8ddff]">
-          <span className="mt-[0.55em] h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: accent, boxShadow: `0 0 8px ${accent}` }} />
-          <div className="min-w-0">
-            {t(b.text)}
-            {b.sub && (
-              <ul className="mt-2 space-y-1.5 border-l border-white/10 pl-3">
-                {b.sub.map((sb, j) => (
-                  <li key={j} className="text-[13px] text-[#c5ccf5]">
-                    <strong className="font-semibold text-white">{t(sb.label)}</strong> — {t(sb.text)}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+        <li key={i} className="prose-panel relative pl-4 print:text-black">
+          <span aria-hidden="true" className="absolute left-0 top-[0.68em] h-1 w-1 rounded-full bg-[#7d8594]" />
+          {t(b.text)}
+          {b.sub && (
+            <ul className="mt-2 space-y-1.5">
+              {b.sub.map((sb, j) => (
+                <li key={j} className="text-[13px] leading-relaxed text-[#a9b0bc] print:text-black">
+                  <span className="font-medium text-[#e8ebf0] print:text-black">{t(sb.label)}</span> — {t(sb.text)}
+                </li>
+              ))}
+            </ul>
+          )}
         </li>
       ))}
     </ul>
   );
 }
 
-export function Chips({ items, color = '#84f7ff' }: { items: (L10n | string)[]; color?: string }) {
+export function Chips({ items }: { items: (L10n | string)[] }) {
   const t = useT();
   return (
-    <ul className="flex flex-wrap gap-2">
+    <ul className="flex flex-wrap gap-1.5">
       {items.map((it, i) => (
-        <li key={i} className="chip" style={{ borderColor: `${color}55` }}>
-          <span className="dot !h-1.5 !w-1.5" style={{ background: color }} />
+        <li key={i} className="chip print:text-black">
           {typeof it === 'string' ? it : t(it)}
         </li>
       ))}
@@ -51,41 +48,71 @@ export function Chips({ items, color = '#84f7ff' }: { items: (L10n | string)[]; 
   );
 }
 
-export function RoleCard({ exp, color = '#84f7ff', compact = false }: { exp: Experience; color?: string; compact?: boolean }) {
+/** A skill group from the resume: small label, then its tags. */
+export function ChipGroup({ label, items }: { label: string; items: (L10n | string)[] }) {
+  return (
+    <div>
+      <p className="mb-1.5 text-[12px] text-[#808897] print:text-black">{label}</p>
+      <Chips items={items} />
+    </div>
+  );
+}
+
+export function CurrentBadge({ className = '' }: { className?: string }) {
   const t = useT();
   return (
-    <article
-      className="relative rounded-2xl border p-4 md:p-5"
-      style={{
-        borderColor: exp.current ? 'transparent' : 'rgba(255,255,255,0.12)',
-        background: exp.current
-          ? `linear-gradient(rgba(22,26,80,0.96), rgba(22,26,80,0.96)) padding-box, linear-gradient(120deg, #ffd166, #ff9fcf, #93b7ff) border-box`
-          : 'rgba(255,255,255,0.04)',
-        borderWidth: exp.current ? 1.5 : 1,
-      }}
+    <span
+      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 px-2 py-px align-[1px] text-[11px] font-medium text-[#e8ebf0] print:text-black ${className}`}
     >
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0">
-          <h4 className="font-display text-lg font-semibold leading-snug text-white">{t(exp.title)}</h4>
-          <p className="mt-0.5 text-sm text-[#c9d2ff]">
-            <span className="font-medium text-white/90">{exp.company}</span> · {t(exp.period)}
-          </p>
-        </div>
-        {exp.current && (
-          <span className="chip !border-[#ffd166]/60 !bg-[#ffd166]/15 font-semibold text-[#ffe3a3]">
-            <span className="relative inline-flex h-2 w-2">
-              <span className="pulse-ring text-[#ffd166]" />
-              <span className="dot !h-2 !w-2 bg-[#ffd166]" />
-            </span>
-            {t(ui.panel.current)}
-          </span>
-        )}
+      <span className="h-1.5 w-1.5 rounded-full bg-[#f2f4f7]" />
+      {t(ui.panel.current)}
+    </span>
+  );
+}
+
+/** Company and dates, with the "Current" tag at the end of the line for the latest role. */
+export function RoleMeta({ exp }: { exp: Experience }) {
+  const t = useT();
+  return (
+    <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[13px] leading-snug text-[#9aa2b0] print:text-black">
+      <span>
+        {exp.company} · {t(exp.period)}
+      </span>
+      {exp.current && <CurrentBadge />}
+    </span>
+  );
+}
+
+/** Title, company and dates of a role. */
+export function RoleHeader({ exp }: { exp: Experience }) {
+  const t = useT();
+  return (
+    <div>
+      <h4 className="text-[16px] font-semibold leading-snug text-white print:text-black">{t(exp.title)}</h4>
+      <p className="mt-1">
+        <RoleMeta exp={exp} />
+      </p>
+    </div>
+  );
+}
+
+export function RoleCard({ exp }: { exp: Experience }) {
+  return (
+    <article>
+      <RoleHeader exp={exp} />
+      <div className="mt-4">
+        <Bullets items={exp.bullets} />
       </div>
-      {!compact && (
-        <div className="mt-4">
-          <Bullets items={exp.bullets} accent={exp.current ? '#ffd166' : color} />
-        </div>
-      )}
     </article>
+  );
+}
+
+/** Where a group of highlights comes from: "Senior Cloud Support Engineer · MicroStrategy". */
+export function Source({ exp }: { exp: Experience }) {
+  const t = useT();
+  return (
+    <p className="mb-3 text-[12px] text-[#808897]">
+      {t(exp.title)} · {exp.company}
+    </p>
   );
 }

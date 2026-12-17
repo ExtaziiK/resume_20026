@@ -29,8 +29,6 @@ export interface AppState {
   active: PlanetId | null;
   /** Planet the autopilot is flying to. */
   autopilot: PlanetId | null;
-  /** Up to three nearest planets, for the HUD. */
-  nearby: { id: PlanetId; dist: number }[];
   tourIndex: number;
   tourFinished: boolean;
   visited: PlanetId[];
@@ -78,7 +76,6 @@ export const useStore = create<AppState>(() => ({
   focused: null,
   active: null,
   autopilot: null,
-  nearby: [],
   tourIndex: 0,
   tourFinished: false,
   visited: [],

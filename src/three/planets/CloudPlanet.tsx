@@ -5,6 +5,10 @@ import { setPlanetColliders } from '../../systems/colliders';
 import { G, glow, noRaycast } from '../kit';
 import { Blink, Bob, Cloud, FloatingIsland, FlowArc, Orbit, Radial, scatter, ServerRack, Spin } from './decor';
 import { PlanetShell, type PlanetCtx } from './PlanetShell';
+import { planetTone } from '../../data/planets';
+
+/** Every colour on this planet is a shade of its hue (see data/palette.ts). */
+const C = planetTone('cloud');
 
 const REGIONS = ['aws', 'azure', 'gcp'].map((k) => anchorOf('cloud', k));
 setPlanetColliders(
@@ -16,17 +20,17 @@ function CloudRegion({ anchor, seed }: { anchor: Anchor; seed: number }) {
   return (
     <Radial at={anchor.pos}>
       <Bob amp={0.28} speed={0.8} phase={seed * 1.7}>
-        <FloatingIsland top="#e9fbff" rock="#7f8fe0" radius={1.55} seed={seed}>
-          <ServerRack h={1.05} led={anchor.color} position={[-0.45, 0, 0.15]} phase={seed} />
-          <ServerRack h={0.78} led={anchor.color} position={[0.38, 0, -0.25]} phase={seed + 1.3} rotation-y={0.4} />
+        <FloatingIsland top={C('#e9fbff')} rock={C('#7f8fe0')} radius={1.55} seed={seed}>
+          <ServerRack h={1.05} led={C(anchor.color)} position={[-0.45, 0, 0.15]} phase={seed} />
+          <ServerRack h={0.78} led={C(anchor.color)} position={[0.38, 0, -0.25]} phase={seed + 1.3} rotation-y={0.4} />
           <Cloud variant={seed} scale={0.42} position={[0.75, 1.05, 0.55]} />
           <Cloud variant={seed + 1} scale={0.32} position={[-0.95, 0.75, -0.6]} />
-          <mesh geometry={G.cyl6} material={glow(anchor.color, 1.6)} scale={[1.6, 0.03, 1.6]} position-y={0.02} raycast={noRaycast} />
-          <Blink color={anchor.color} position={[-0.45, 1.35, 0.15]} size={0.11} speed={1.8} phase={seed} />
+          <mesh geometry={G.cyl6} material={glow(C(anchor.color), 1.6)} scale={[1.6, 0.03, 1.6]} position-y={0.02} raycast={noRaycast} />
+          <Blink color={C(anchor.color)} position={[-0.45, 1.35, 0.15]} size={0.11} speed={1.8} phase={seed} />
         </FloatingIsland>
         <Spin speed={0.35}>
           <group rotation-x={Math.PI / 2}>
-            <mesh geometry={G.torusThin} material={glow(anchor.color, 2.2)} scale={2.15} raycast={noRaycast} />
+            <mesh geometry={G.torusThin} material={glow(C(anchor.color), 2.2)} scale={2.15} raycast={noRaycast} />
           </group>
         </Spin>
       </Bob>
@@ -62,15 +66,15 @@ function CloudDecor({ R, body }: PlanetCtx) {
       ))}
 
       {/* links between the three cloud regions */}
-      <FlowArc from={REGIONS[0].pos} to={REGIONS[1].pos} color="#ff9f43" lift={1.05} packets={4} speed={0.22} />
-      <FlowArc from={REGIONS[1].pos} to={REGIONS[2].pos} color="#4d8dff" lift={1.05} packets={4} speed={0.25} />
-      <FlowArc from={REGIONS[2].pos} to={REGIONS[0].pos} color="#3ee6a0" lift={1.12} packets={4} speed={0.2} />
+      <FlowArc from={REGIONS[0].pos} to={REGIONS[1].pos} color={C('#ff9f43')} lift={1.05} packets={4} speed={0.22} />
+      <FlowArc from={REGIONS[1].pos} to={REGIONS[2].pos} color={C('#4d8dff')} lift={1.05} packets={4} speed={0.25} />
+      <FlowArc from={REGIONS[2].pos} to={REGIONS[0].pos} color={C('#3ee6a0')} lift={1.12} packets={4} speed={0.2} />
 
       {/* floating servers */}
       {servers.map((s, i) => (
         <Orbit key={i} radius={R * s.r} speed={s.speed} tilt={s.tilt} tiltZ={s.tiltZ} phase={s.phase}>
           <Spin speed={0.5}>
-            <ServerRack h={0.8} led={i % 2 ? '#2de2e6' : '#ffffff'} scale={0.55} phase={i} position-y={-0.2} />
+            <ServerRack h={0.8} led={i % 2 ? C('#2de2e6') : C('#ffffff')} scale={0.55} phase={i} position-y={-0.2} />
           </Spin>
         </Orbit>
       ))}

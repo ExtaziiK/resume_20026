@@ -98,24 +98,24 @@ const GEO = {
 };
 
 const MAT = {
-  hull: std('#f3f5ff', { rough: 0.45, metal: 0.08 }),
-  pink: std('#ff6fb5', { rough: 0.5 }),
-  blue: std('#3d8bff', { rough: 0.5 }),
-  dark: std('#4b4f8a', { rough: 0.6, metal: 0.2 }),
-  metal: std('#c9cdea', { rough: 0.35, metal: 0.55 }),
+  hull: std('#f2f4f8', { rough: 0.45, metal: 0.08 }),
+  accent: std('#4d8bff', { rough: 0.5 }),
+  trim: std('#8d95a3', { rough: 0.5, metal: 0.3 }),
+  dark: std('#3b404c', { rough: 0.6, metal: 0.2 }),
+  metal: std('#c3c8d1', { rough: 0.35, metal: 0.55 }),
   glass: new MeshStandardMaterial({
-    color: '#7fe9ff',
+    color: '#a9c8ff',
     roughness: 0.08,
     metalness: 0.15,
     transparent: true,
     opacity: 0.55,
-    emissive: new Color('#2de2e6'),
-    emissiveIntensity: 0.25,
+    emissive: new Color('#4d8bff'),
+    emissiveIntensity: 0.18,
     flatShading: false,
     depthWrite: false,
   }),
   helmet: std('#ffffff', { rough: 0.35, smooth: true }),
-  visor: std('#232a66', { rough: 0.15, metal: 0.4, smooth: true }),
+  visor: std('#1a1f2b', { rough: 0.15, metal: 0.4, smooth: true }),
 };
 
 // ---------------------------------------------------------------------------
@@ -126,8 +126,8 @@ function Flame({ side }: { side: number }) {
       new ShaderMaterial({
         uniforms: {
           uCore: { value: new Color('#ffffff') },
-          uEdge: { value: new Color('#4cc9ff') },
-          uTip: { value: new Color('#a66bff') },
+          uEdge: { value: new Color('#8fb4ff') },
+          uTip: { value: new Color('#4d6bff') },
           uIntensity: { value: 0 },
           uTime: { value: 0 },
         },
@@ -143,8 +143,8 @@ function Flame({ side }: { side: number }) {
   );
   const outer = useRef<Mesh>(null!);
   const inner = useRef<Mesh>(null!);
-  const hot = useMemo(() => new Color('#ffb36b'), []);
-  const cool = useMemo(() => new Color('#4cc9ff'), []);
+  const hot = useMemo(() => new Color('#ffd9b0'), []);
+  const cool = useMemo(() => new Color('#8fb4ff'), []);
   useFrame((state) => {
     const e = ship.engine;
     const b = ship.boost;
@@ -168,8 +168,8 @@ function Flame({ side }: { side: number }) {
 }
 
 function Engine({ side }: { side: number }) {
-  const ring = useMemo(() => makeGlow('#4cc9ff', 2.6, 1), []);
-  const disc = useMemo(() => makeGlow('#bff6ff', 2.4, 1), []);
+  const ring = useMemo(() => makeGlow('#8fb4ff', 2.4, 1), []);
+  const disc = useMemo(() => makeGlow('#e3ecff', 2.2, 1), []);
   useFrame(() => {
     const e = ship.engine;
     ring.opacity = 0.35 + 0.65 * clamp(e * 1.2, 0, 1);
@@ -179,7 +179,7 @@ function Engine({ side }: { side: number }) {
     <group>
       <group position={[side * 0.52, -0.02, 0.62]}>
         <mesh geometry={G.cyl12} material={MAT.dark} scale={[0.27, 1.25, 0.27]} rotation-x={Math.PI / 2} raycast={noRaycast} />
-        <mesh geometry={G.cyl12} material={side < 0 ? MAT.pink : MAT.blue} scale={[0.3, 0.22, 0.3]} position-z={-0.35} rotation-x={Math.PI / 2} raycast={noRaycast} />
+        <mesh geometry={G.cyl12} material={MAT.trim} scale={[0.3, 0.22, 0.3]} position-z={-0.35} rotation-x={Math.PI / 2} raycast={noRaycast} />
         <mesh geometry={G.torus} material={ring} scale={[0.25, 0.25, 0.6]} position-z={0.64} raycast={noRaycast} />
         <mesh geometry={G.cyl12} material={disc} scale={[0.19, 0.02, 0.19]} position-z={0.63} rotation-x={Math.PI / 2} raycast={noRaycast} />
       </group>
@@ -213,7 +213,7 @@ function Leg({
       <group ref={ref}>
         <mesh geometry={G.cyl6} material={MAT.metal} scale={[0.05, length, 0.05]} position-y={-length / 2} raycast={noRaycast} />
         <mesh geometry={G.cyl8} material={MAT.dark} scale={[0.16, 0.05, 0.16]} position-y={-length - 0.025} raycast={noRaycast} />
-        <mesh geometry={G.ico0} material={glow('#ffd166', 2)} scale={0.045} position={[0, -length * 0.35, 0.05]} raycast={noRaycast} />
+        <mesh geometry={G.ico0} material={glow('#e3ecff', 2)} scale={0.045} position={[0, -length * 0.35, 0.05]} raycast={noRaycast} />
       </group>
     </group>
   );
@@ -239,8 +239,8 @@ function Pilot() {
     <group ref={ref} position={[0, 0.44, -0.32]}>
       <mesh geometry={G.sphere} material={MAT.helmet} scale={0.2} raycast={noRaycast} />
       <mesh geometry={G.sphere} material={MAT.visor} scale={[0.155, 0.11, 0.09]} position={[0, 0.01, -0.14]} raycast={noRaycast} />
-      <mesh geometry={G.cyl6} material={MAT.pink} scale={[0.012, 0.1, 0.012]} position={[0.09, 0.2, 0]} raycast={noRaycast} />
-      <mesh geometry={G.ico0} material={glow('#ff6fb5', 2.4)} scale={0.032} position={[0.09, 0.26, 0]} raycast={noRaycast} />
+      <mesh geometry={G.cyl6} material={MAT.trim} scale={[0.012, 0.1, 0.012]} position={[0.09, 0.2, 0]} raycast={noRaycast} />
+      <mesh geometry={G.ico0} material={glow('#8fb4ff', 2.4)} scale={0.032} position={[0.09, 0.26, 0]} raycast={noRaycast} />
     </group>
   );
 }
@@ -251,8 +251,8 @@ function ShipModel() {
       {/* hull */}
       <mesh geometry={GEO.fuselage} material={MAT.hull} raycast={noRaycast} />
       {/* belly stripe + nose cap */}
-      <mesh geometry={G.box} material={MAT.pink} scale={[0.12, 0.08, 1.7]} position={[0, 0.5, 0.15]} raycast={noRaycast} />
-      <mesh geometry={G.sphere} material={MAT.blue} scale={[0.2, 0.17, 0.2]} position={[0, 0, -1.08]} raycast={noRaycast} />
+      <mesh geometry={G.box} material={MAT.accent} scale={[0.12, 0.08, 1.7]} position={[0, 0.5, 0.15]} raycast={noRaycast} />
+      <mesh geometry={G.sphere} material={MAT.accent} scale={[0.2, 0.17, 0.2]} position={[0, 0, -1.08]} raycast={noRaycast} />
       {/* glass canopy */}
       <mesh geometry={G.sphere} material={MAT.glass} scale={[0.4, 0.34, 0.62]} position={[0, 0.42, -0.3]} raycast={noRaycast} renderOrder={1} />
       <mesh geometry={G.torusThin} material={MAT.metal} scale={[0.4, 0.62, 0.5]} position={[0, 0.42, -0.3]} rotation-x={Math.PI / 2} raycast={noRaycast} />
@@ -260,18 +260,18 @@ function ShipModel() {
       {/* wings */}
       <group position={[0.38, -0.12, 0.3]}>
         <mesh geometry={GEO.wing} material={MAT.hull} raycast={noRaycast} />
-        <mesh geometry={G.box} material={MAT.blue} scale={[0.36, 0.13, 0.5]} position={[1.36, 0.05, 0.46]} raycast={noRaycast} />
+        <mesh geometry={G.box} material={MAT.accent} scale={[0.36, 0.13, 0.5]} position={[1.36, 0.05, 0.46]} raycast={noRaycast} />
       </group>
       <group position={[-0.38, -0.12, 0.3]} scale={[-1, 1, 1]}>
         <mesh geometry={GEO.wing} material={MAT.hull} raycast={noRaycast} />
-        <mesh geometry={G.box} material={MAT.pink} scale={[0.36, 0.13, 0.5]} position={[1.36, 0.05, 0.46]} raycast={noRaycast} />
+        <mesh geometry={G.box} material={MAT.accent} scale={[0.36, 0.13, 0.5]} position={[1.36, 0.05, 0.46]} raycast={noRaycast} />
       </group>
       <NavLight position={[-1.9, -0.05, 0.72]} color="#ff5e5b" phase={0} />
       <NavLight position={[1.9, -0.05, 0.72]} color="#3ee6a0" phase={0.5} />
       {/* tail fin */}
       <group position={[0, 0.38, 0.35]}>
         <mesh geometry={GEO.fin} material={MAT.hull} raycast={noRaycast} />
-        <mesh geometry={G.box} material={MAT.pink} scale={[0.1, 0.08, 0.32]} position={[0, 0.72, 0.8]} raycast={noRaycast} />
+        <mesh geometry={G.box} material={MAT.accent} scale={[0.1, 0.08, 0.32]} position={[0, 0.72, 0.8]} raycast={noRaycast} />
       </group>
       <NavLight position={[0, 1.16, 1.15]} color="#ffffff" phase={0.25} />
       {/* antenna */}
@@ -305,8 +305,8 @@ function Exhaust({ shipRef }: { shipRef: RefObject<Group | null> }) {
       uniforms: {
         uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) },
         uHot: { value: new Color('#ffffff') },
-        uMid: { value: new Color('#6fd6ff') },
-        uCool: { value: new Color('#b07bff') },
+        uMid: { value: new Color('#a9c6ff') },
+        uCool: { value: new Color('#5d78d6') },
       },
       vertexShader: PARTICLE_VERT,
       fragmentShader: PARTICLE_FRAG,
@@ -391,6 +391,8 @@ function Exhaust({ shipRef }: { shipRef: RefObject<Group | null> }) {
 // Camera-facing ribbon trails from the wing tips
 
 const TRAIL_N = 34;
+/** World length of a wing-tip streak. */
+const TRAIL_LEN = 6;
 
 function WingTrails({ shipRef }: { shipRef: RefObject<Group | null> }) {
   const { geo, mat, hist } = useMemo(() => {
@@ -423,8 +425,8 @@ function WingTrails({ shipRef }: { shipRef: RefObject<Group | null> }) {
   const tmp = useMemo(() => new Vector3(), []);
   const side = useMemo(() => new Vector3(), []);
   const toCam = useMemo(() => new Vector3(), []);
-  const colA = useMemo(() => new Color('#ff8fc7'), []);
-  const colB = useMemo(() => new Color('#4cc9ff'), []);
+  const colA = useMemo(() => new Color('#cfdcff'), []);
+  const colB = useMemo(() => new Color('#cfdcff'), []);
   const strength = useRef(0);
   const primed = useRef(false);
   const sample = useRef(0);
@@ -458,15 +460,19 @@ function WingTrails({ shipRef }: { shipRef: RefObject<Group | null> }) {
     for (let t = 0; t < 2; t++) {
       const h = hist[t];
       const c = t === 0 ? colA : colB;
+      let along = 0;
       for (let i = 0; i < TRAIL_N; i++) {
         const p = h[i];
         const q = h[Math.min(TRAIL_N - 1, i + 1)];
         const r = h[Math.max(0, i - 1)];
+        if (i > 0) along += p.distanceTo(h[i - 1]);
+        // A short streak of fixed length: long trails reach back past the chase
+        // camera and fill the screen with bands at speed.
+        const k = clamp(along / TRAIL_LEN, 0, 1);
         side.subVectors(r, q);
         toCam.subVectors(camPos, p);
         side.cross(toCam).normalize();
-        const k = i / (TRAIL_N - 1);
-        const w = 0.07 * (1 - k) + 0.01;
+        const w = 0.06 * (1 - k) + 0.005;
         side.multiplyScalar(w);
         const vi = (t * TRAIL_N + i) * 2;
         pos[vi * 3] = p.x + side.x;
@@ -475,12 +481,12 @@ function WingTrails({ shipRef }: { shipRef: RefObject<Group | null> }) {
         pos[vi * 3 + 3] = p.x - side.x;
         pos[vi * 3 + 4] = p.y - side.y;
         pos[vi * 3 + 5] = p.z - side.z;
-        const a = strength.current * (1 - k) ** 1.4;
+        const a = strength.current * (1 - k) ** 1.6 * 0.85;
         for (let s = 0; s < 2; s++) {
           const ci = (vi + s) * 4;
-          col[ci] = c.r * 1.6;
-          col[ci + 1] = c.g * 1.6;
-          col[ci + 2] = c.b * 1.6;
+          col[ci] = c.r;
+          col[ci + 1] = c.g;
+          col[ci + 2] = c.b;
           col[ci + 3] = a;
         }
       }
@@ -507,7 +513,7 @@ function radialTexture() {
   ctx.fillRect(0, 0, 64, 64);
   return new CanvasTexture(c);
 }
-const shadowMat = new MeshBasicMaterial({ color: '#160f3a', map: radialTexture(), transparent: true, opacity: 0, depthWrite: false });
+const shadowMat = new MeshBasicMaterial({ color: '#04050a', map: radialTexture(), transparent: true, opacity: 0, depthWrite: false });
 const shadowGeo = new PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
 
 function BlobShadow() {

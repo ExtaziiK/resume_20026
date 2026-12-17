@@ -1,168 +1,107 @@
 import { useFrame } from '@react-three/fiber';
-import { useLayoutEffect, useMemo, useRef } from 'react';
-import {
-  AdditiveBlending,
-  BufferAttribute,
-  BufferGeometry,
-  Color,
-  Euler,
-  Float32BufferAttribute,
-  Group,
-  IcosahedronGeometry,
-  InstancedMesh,
-  LineBasicMaterial,
-  LineLoop,
-  Matrix4,
-  MeshBasicMaterial,
-  MeshStandardMaterial,
-  Quaternion,
-  ShaderMaterial,
-  Vector3,
-} from 'three';
-import { DOCK, PLANETS } from '../data/planets';
-import { clamp, DEG, mulberry32, TAU } from '../lib/math';
+import { useMemo, useRef } from 'react';
+import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, Group, InstancedMesh, Matrix4, MeshBasicMaterial, ShaderMaterial, Vector3 } from 'three';
+import { DOCK } from '../data/planets';
+import { clamp, mulberry32, TAU } from '../lib/math';
 import { nav, ship, world } from '../state/runtime';
 import { getState } from '../state/store';
-import { BELT, BELT_SPEED, FIELD, type Rock } from '../systems/asteroids';
-import { Blink, Bob, G, glow, makeGlow, noRaycast, rockGeometry, Spin, std } from './kit';
+import { Blink, Bob, dishGeometry, G, glow, makeGlow, noRaycast, std } from './kit';
 import { DUST_FRAG, DUST_VERT } from './shaders';
 
 // ---------------------------------------------------------------------------
+// Neutral light: the planets carry the colour, the light does not.
 
 export function Lights() {
   return (
     <>
-      <hemisphereLight args={['#d7e4ff', '#6a4fb0', 1.9]} />
-      <ambientLight color="#8d86ff" intensity={0.5} />
-      <directionalLight position={[80, 140, 60]} intensity={1.1} color="#fff6ee" />
+      <hemisphereLight args={['#eef2fa', '#3a3f4c', 1.55]} />
+      <ambientLight color="#ffffff" intensity={0.3} />
+      <directionalLight position={[80, 140, 60]} intensity={1.15} color="#fff8f0" />
     </>
   );
 }
 
 // ---------------------------------------------------------------------------
-// Asteroids: an inner belt around the core (solid) and a sparse field above/below.
+// Satellites: the only things in space besides the planets and the stars.
+// They orbit the central star well above or below the flight plane, so they
+// never get in the ship's way.
 
-const ROCK_GEOS = [rockGeometry(11, 0, 0.28), rockGeometry(23, 0, 0.22), rockGeometry(37, 1, 0.18)];
-const rockMat = std('#ffffff', { rough: 0.92 });
+const SAT = {
+  body: std('#e6e9ef', { metal: 0.35, rough: 0.42 }),
+  frame: std('#a3aab6', { metal: 0.5, rough: 0.4 }),
+  cell: std('#1b2232', { metal: 0.55, rough: 0.3 }),
+};
+const satDish = dishGeometry(0.62, 0.22, 12);
 
-function RockSet({ rocks, spin }: { rocks: Rock[]; spin: number }) {
-  const groups = useMemo(() => ROCK_GEOS.map((_, gi) => rocks.filter((_, i) => i % ROCK_GEOS.length === gi)), [rocks]);
-  const refs = useRef<(InstancedMesh | null)[]>([]);
-  const m = useMemo(() => new Matrix4(), []);
-  const q = useMemo(() => new Quaternion(), []);
-  const e = useMemo(() => new Euler(), []);
-  const p = useMemo(() => new Vector3(), []);
-  const sc = useMemo(() => new Vector3(), []);
-
-  useLayoutEffect(() => {
-    const c = new Color();
-    groups.forEach((list, gi) => {
-      const mesh = refs.current[gi];
-      if (!mesh) return;
-      list.forEach((r, i) => mesh.setColorAt(i, c.set(r.color)));
-      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-    });
-  }, [groups]);
-
-  useFrame(() => {
-    const t = world.anim * spin;
-    groups.forEach((list, gi) => {
-      const mesh = refs.current[gi];
-      if (!mesh) return;
-      list.forEach((r, i) => {
-        e.set(r.rx + t * r.spin, r.ry + t * r.spin * 0.7, r.rz);
-        q.setFromEuler(e);
-        p.set(r.x, r.y, r.z);
-        sc.set(r.s, r.s * 0.86, r.s * 1.05);
-        m.compose(p, q, sc);
-        mesh.setMatrixAt(i, m);
-      });
-      mesh.instanceMatrix.needsUpdate = true;
-    });
-  });
-
+/** Solar wings along X (faces ±Y), dish towards +Z. */
+function SatelliteModel({ variant }: { variant: number }) {
   return (
-    <>
-      {groups.map((list, gi) => (
-        <instancedMesh
-          key={gi}
-          ref={(el) => {
-            refs.current[gi] = el;
-          }}
-          args={[ROCK_GEOS[gi], rockMat, list.length]}
-          frustumCulled={false}
-          raycast={noRaycast}
-        />
+    <group>
+      {variant % 2 === 0 ? (
+        <mesh geometry={G.box} material={SAT.body} scale={[0.9, 0.9, 1.25]} raycast={noRaycast} />
+      ) : (
+        <mesh geometry={G.cyl8} material={SAT.body} scale={[0.52, 1.45, 0.52]} rotation-x={Math.PI / 2} raycast={noRaycast} />
+      )}
+      <mesh geometry={G.cyl6} material={SAT.frame} scale={[0.05, 4.1, 0.05]} rotation-z={Math.PI / 2} raycast={noRaycast} />
+      {[-1, 1].map((side) => (
+        <group key={side} position-x={side * 2.1}>
+          <mesh geometry={G.box} material={SAT.frame} scale={[2.3, 0.05, 1.14]} raycast={noRaycast} />
+          <mesh geometry={G.box} material={SAT.cell} scale={[2.2, 0.07, 1.04]} raycast={noRaycast} />
+          {[-0.55, 0, 0.55].map((x) => (
+            <mesh key={x} geometry={G.box} material={SAT.frame} scale={[0.03, 0.08, 1.04]} position-x={x} raycast={noRaycast} />
+          ))}
+        </group>
       ))}
-    </>
-  );
-}
-
-export function Asteroids() {
-  const belt = useRef<Group>(null!);
-  useFrame(() => {
-    // must match the physics (systems/flight.ts) which rotates the belt by world.time
-    belt.current.rotation.y = world.time * BELT_SPEED;
-  });
-  return (
-    <>
-      <group ref={belt}>
-        <RockSet rocks={BELT} spin={1} />
+      <group position-z={0.72} rotation-x={Math.PI / 2}>
+        <mesh geometry={satDish} material={SAT.body} raycast={noRaycast} />
       </group>
-      <RockSet rocks={FIELD} spin={0.6} />
-    </>
+      <mesh geometry={G.cyl6} material={SAT.frame} scale={[0.025, 0.7, 0.025]} position={[0.22, 0.8, -0.3]} raycast={noRaycast} />
+      <Blink color="#ffffff" position={[0.22, 1.18, -0.3]} size={0.09} speed={1.6} phase={variant * 1.7} intensity={2.4} />
+    </group>
   );
 }
 
-// ---------------------------------------------------------------------------
-// Faint orbit rings: the galaxy reads like a friendly solar-system diagram.
+const SATELLITES = [
+  { r: 56, y: 18, speed: 0.03, phase: 0.3, s: 1.0 },
+  { r: 88, y: -20, speed: -0.022, phase: 2.0, s: 1.2 },
+  { r: 104, y: 31, speed: 0.019, phase: 4.6, s: 1.15 },
+  { r: 120, y: 23, speed: 0.016, phase: 3.4, s: 1.35 },
+  { r: 142, y: -26, speed: -0.013, phase: 5.2, s: 1.5 },
+  { r: 168, y: 19, speed: 0.011, phase: 1.1, s: 1.45 },
+  { r: 196, y: -18, speed: -0.009, phase: 4.0, s: 1.6 },
+];
 
-export function OrbitRings() {
-  const rings = useMemo(() => {
-    const seen = new Set<string>();
-    const out: { radius: number; y: number; color: string }[] = [];
-    for (const p of PLANETS) {
-      const key = `${p.orbit.radius}|${p.orbit.y}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      out.push({ radius: p.orbit.radius, y: p.orbit.y, color: p.color });
-    }
-    return out;
-  }, []);
-  const objects = useMemo(
-    () =>
-      rings.map((r) => {
-        const pts: number[] = [];
-        const n = 160;
-        for (let i = 0; i < n; i++) {
-          const a = (i / n) * TAU;
-          pts.push(Math.cos(a) * r.radius, r.y, Math.sin(a) * r.radius);
-        }
-        const g = new BufferGeometry();
-        g.setAttribute('position', new Float32BufferAttribute(pts, 3));
-        const m = new LineBasicMaterial({
-          color: new Color(r.color).lerp(new Color('#ffffff'), 0.45),
-          transparent: true,
-          opacity: 0.16,
-          depthWrite: false,
-        });
-        const l = new LineLoop(g, m);
-        l.raycast = noRaycast;
-        return l;
-      }),
-    [rings],
+function OrbitingSatellite({ r, y, speed, phase, s, variant }: (typeof SATELLITES)[number] & { variant: number }) {
+  const ref = useRef<Group>(null!);
+  useFrame(() => {
+    ref.current.rotation.y = phase + world.anim * speed;
+  });
+  return (
+    <group ref={ref}>
+      <group position={[r, y, 0]} scale={s}>
+        {/* solar wings face the star, wings along the orbit */}
+        <group rotation-x={Math.PI / 2}>
+          <group rotation-z={Math.PI / 2}>
+            <SatelliteModel variant={variant} />
+          </group>
+        </group>
+      </group>
+    </group>
   );
+}
+
+export function Satellites() {
   return (
     <>
-      {objects.map((o, i) => (
-        <primitive key={i} object={o} />
+      {SATELLITES.map((o, i) => (
+        <OrbitingSatellite key={i} {...o} variant={i} />
       ))}
     </>
   );
 }
 
 // ---------------------------------------------------------------------------
-// Speed dust: short streaks around the camera that stretch with velocity.
+// Speed dust: faint streaks around the camera that stretch with velocity.
 
 export function SpaceDust({ count = 320, box = 70 }: { count?: number; box?: number }) {
   const { geo, mat } = useMemo(() => {
@@ -185,8 +124,8 @@ export function SpaceDust({ count = 320, box = 70 }: { count?: number; box?: num
         uCam: { value: new Vector3() },
         uStreak: { value: new Vector3() },
         uBox: { value: box },
-        uColor: { value: new Color('#d9ccff').multiplyScalar(1.3) },
-        uOpacity: { value: 0.3 },
+        uColor: { value: new Color('#e6ebf5') },
+        uOpacity: { value: 0.2 },
       },
       vertexShader: DUST_VERT,
       fragmentShader: DUST_FRAG,
@@ -201,14 +140,14 @@ export function SpaceDust({ count = 320, box = 70 }: { count?: number; box?: num
     mat.uniforms.uCam.value.copy(state.camera.position);
     const k = getState().reducedMotion ? 0.02 : 0.075;
     mat.uniforms.uStreak.value.copy(ship.vel).multiplyScalar(k);
-    mat.uniforms.uOpacity.value = 0.18 + 0.55 * clamp(ship.speed / 36, 0, 1);
+    mat.uniforms.uOpacity.value = 0.12 + 0.42 * clamp(ship.speed / 36, 0, 1);
   });
 
   return <lineSegments geometry={geo} material={mat} frustumCulled={false} raycast={noRaycast} />;
 }
 
 // ---------------------------------------------------------------------------
-// Home dock: the floating launch pad where the adventure begins.
+// Home dock: the small station the ship launches from.
 
 export function HomeDock() {
   const [x, y, z] = DOCK.position;
@@ -217,7 +156,7 @@ export function HomeDock() {
     () =>
       Array.from({ length: 8 }, (_, i) => {
         const a = (i / 8) * TAU + Math.PI / 8;
-        return { x: Math.cos(a) * (r - 0.25), z: Math.sin(a) * (r - 0.25), mat: makeGlow(i % 2 ? '#2de2e6' : '#ff8fc7', 3, 1) };
+        return { x: Math.cos(a) * (r - 0.25), z: Math.sin(a) * (r - 0.25), mat: makeGlow('#dfe8ff', 2.4, 1) };
       }),
     [r],
   );
@@ -230,37 +169,34 @@ export function HomeDock() {
   return (
     <group position={[x, y, z]}>
       {/* platform: top face exactly at DOCK.position.y */}
-      <mesh geometry={G.hex} material={std('#eef0ff', { rough: 0.6 })} scale={[r, 0.5, r]} position-y={-0.25} raycast={noRaycast} />
-      <mesh geometry={G.hex} material={std('#c6cbf3')} scale={[r * 0.72, 0.04, r * 0.72]} position-y={0.01} raycast={noRaycast} />
-      <mesh geometry={G.torusThin} material={glow('#2de2e6', 2.4)} scale={r * 0.55} rotation-x={Math.PI / 2} position-y={0.05} raycast={noRaycast} />
-      <mesh geometry={G.hex} material={std('#8a7fc9')} scale={[r * 1.02, 0.35, r * 1.02]} position-y={-0.65} raycast={noRaycast} />
-      <mesh geometry={G.cone6} material={std('#7d6fc4')} scale={[r * 0.98, r * 1.3, r * 0.98]} position-y={-0.82 - r * 0.65} rotation-x={Math.PI} raycast={noRaycast} />
-      <mesh geometry={G.ico0} material={std('#9d8fe0')} scale={[0.9, 1.2, 0.9]} position={[1.1, -r * 1.4, 0.4]} raycast={noRaycast} />
+      <mesh geometry={G.hex} material={std('#e7eaf0', { rough: 0.6 })} scale={[r, 0.5, r]} position-y={-0.25} raycast={noRaycast} />
+      <mesh geometry={G.hex} material={std('#c3c8d2')} scale={[r * 0.72, 0.04, r * 0.72]} position-y={0.01} raycast={noRaycast} />
+      <mesh geometry={G.torusThin} material={glow('#dfe8ff', 1.7)} scale={r * 0.55} rotation-x={Math.PI / 2} position-y={0.05} raycast={noRaycast} />
+      <mesh geometry={G.hex} material={std('#5d6371')} scale={[r * 1.02, 0.35, r * 1.02]} position-y={-0.65} raycast={noRaycast} />
+      <mesh geometry={G.cone6} material={std('#474c58', { metal: 0.3, rough: 0.55 })} scale={[r * 0.98, r * 1.1, r * 0.98]} position-y={-0.82 - r * 0.55} rotation-x={Math.PI} raycast={noRaycast} />
       {lights.map((l, i) => (
-        <mesh key={i} geometry={G.ico0} material={l.mat} scale={0.1} position={[l.x, 0.06, l.z]} raycast={noRaycast} />
+        <mesh key={i} geometry={G.ico0} material={l.mat} scale={0.09} position={[l.x, 0.06, l.z]} raycast={noRaycast} />
       ))}
-      {/* little control tower */}
+      {/* control tower */}
       <group position={[-r * 0.72, 0, -r * 0.32]}>
-        <mesh geometry={G.cyl8} material={std('#f6f2ff')} scale={[0.22, 1.8, 0.22]} position-y={0.9} raycast={noRaycast} />
-        <mesh geometry={G.cyl8} material={std('#ff8fc7')} scale={[0.42, 0.34, 0.42]} position-y={1.9} raycast={noRaycast} />
-        <mesh geometry={G.cyl8} material={glow('#bff6ff', 1.6)} scale={[0.43, 0.1, 0.43]} position-y={1.92} raycast={noRaycast} />
-        <Blink color="#ff5e5b" position-y={2.25} size={0.08} speed={2.4} />
+        <mesh geometry={G.cyl8} material={std('#f1f3f7')} scale={[0.22, 1.8, 0.22]} position-y={0.9} raycast={noRaycast} />
+        <mesh geometry={G.cyl8} material={std('#8a919e', { metal: 0.3 })} scale={[0.42, 0.34, 0.42]} position-y={1.9} raycast={noRaycast} />
+        <mesh geometry={G.cyl8} material={glow('#dfe8ff', 1.4)} scale={[0.43, 0.1, 0.43]} position-y={1.92} raycast={noRaycast} />
+        <Blink color="#ffffff" position-y={2.25} size={0.08} speed={2.4} />
       </group>
-      {/* floating crates */}
-      <Bob amp={0.15} speed={1.1} position={[r * 0.55, 0.42, r * 0.62]}>
-        <Spin speed={0.3}>
-          <mesh geometry={G.box} material={std('#ffd166')} scale={0.45} raycast={noRaycast} />
-        </Spin>
+      {/* cargo */}
+      <Bob amp={0.12} speed={0.9} position={[r * 0.55, 0.32, r * 0.62]}>
+        <mesh geometry={G.box} material={std('#d5d9e1')} scale={0.42} rotation-y={0.3} raycast={noRaycast} />
       </Bob>
-      <Bob amp={0.12} speed={0.9} phase={1.5} position={[r * 0.82, 0.32, r * 0.15]}>
-        <mesh geometry={G.box} material={std('#7cf0c8')} scale={0.32} rotation-y={0.5} raycast={noRaycast} />
+      <Bob amp={0.1} speed={0.8} phase={1.5} position={[r * 0.82, 0.26, r * 0.15]}>
+        <mesh geometry={G.box} material={std('#9aa1ad')} scale={0.3} rotation-y={0.5} raycast={noRaycast} />
       </Bob>
     </group>
   );
 }
 
 // ---------------------------------------------------------------------------
-// Autopilot route: glowing breadcrumbs ahead of the ship.
+// Autopilot route: small white markers ahead of the ship.
 
 const CRUMBS = 140;
 
@@ -269,7 +205,7 @@ export function RouteCrumbs() {
   const pts = useRef<{ p: Vector3; u: number }[]>([]);
   const version = useRef(-1);
   const m = useMemo(() => new Matrix4(), []);
-  const mat = useMemo(() => new MeshBasicMaterial({ color: new Color('#bff6ff').multiplyScalar(2.6), toneMapped: false, transparent: true, opacity: 0.9 }), []);
+  const mat = useMemo(() => new MeshBasicMaterial({ color: new Color('#e3eaff').multiplyScalar(1.6), toneMapped: false, transparent: true, opacity: 0.7 }), []);
 
   useFrame(() => {
     const mesh = ref.current;
@@ -282,7 +218,7 @@ export function RouteCrumbs() {
     if (version.current !== nav.version) {
       version.current = nav.version;
       const L = path.getLength();
-      const n = Math.min(CRUMBS, Math.max(2, Math.floor(L / 2.6)));
+      const n = Math.min(CRUMBS, Math.max(2, Math.floor(L / 3.2)));
       pts.current = Array.from({ length: n }, (_, i) => {
         const u = (i + 1) / (n + 1);
         return { p: path.getPointAt(u), u };
@@ -293,8 +229,8 @@ export function RouteCrumbs() {
     for (const { p, u } of pts.current) {
       if (u < prog + 0.01) continue;
       const ahead = u - prog;
-      const pulse = 0.5 + 0.5 * Math.sin(world.time * 5 - u * 40);
-      const s = (0.12 + 0.08 * pulse) * clamp(ahead * 12, 0, 1);
+      const pulse = 0.5 + 0.5 * Math.sin(world.time * 4 - u * 40);
+      const s = (0.08 + 0.04 * pulse) * clamp(ahead * 12, 0, 1);
       m.makeScale(s, s, s).setPosition(p);
       mesh.setMatrixAt(c++, m);
     }
@@ -303,48 +239,4 @@ export function RouteCrumbs() {
   });
 
   return <instancedMesh ref={ref} args={[G.ico0, mat, CRUMBS]} frustumCulled={false} raycast={noRaycast} />;
-}
-
-// ---------------------------------------------------------------------------
-// Distant giants for depth (well outside the playable area).
-
-function bandedSphere(seed: number, colors: string[]) {
-  const g = new IcosahedronGeometry(1, 3);
-  const pos = g.attributes.position;
-  const col = new Float32Array(pos.count * 3);
-  const rnd = mulberry32(seed);
-  const pal = colors.map((h) => new Color(h));
-  const c = new Color();
-  for (let i = 0; i < pos.count; i += 3) {
-    const y = (pos.getY(i) + pos.getY(i + 1) + pos.getY(i + 2)) / 3;
-    const band = Math.floor((y * 0.5 + 0.5) * 7 + Math.sin(y * 9) * 0.6);
-    c.copy(pal[Math.abs(band) % pal.length]).offsetHSL(0, 0, (rnd() - 0.5) * 0.04);
-    for (let k = 0; k < 3; k++) col.set([c.r, c.g, c.b], (i + k) * 3);
-  }
-  g.setAttribute('color', new BufferAttribute(col, 3));
-  g.computeVertexNormals();
-  return g;
-}
-
-export function DistantPlanets() {
-  const giant = useMemo(() => bandedSphere(5, ['#c3a6ff', '#ff9fcf', '#a98bff', '#ffc0dd', '#8f7cf0']), []);
-  const moon = useMemo(() => bandedSphere(9, ['#7fe7ff', '#62c9ff', '#a8f3ff']), []);
-  const mat = useMemo(() => new MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.9, emissive: new Color('#2a1d63'), emissiveIntensity: 0.6 }), []);
-  const ringMat = useMemo(() => glow('#ffc6e6', 0.9, { additive: true, opacity: 0.45 }), []);
-  return (
-    <group>
-      <group position={[-700, 10, 150]}>
-        <Spin speed={0.01}>
-          <mesh geometry={giant} material={mat} scale={95} raycast={noRaycast} />
-        </Spin>
-        <group rotation={[72 * DEG, 0, 18 * DEG]}>
-          <mesh geometry={G.torus} material={ringMat} scale={[165, 165, 40]} raycast={noRaycast} />
-          <mesh geometry={G.torusThin} material={ringMat} scale={[190, 190, 30]} raycast={noRaycast} />
-        </group>
-      </group>
-      <group position={[560, 150, 610]}>
-        <mesh geometry={moon} material={mat} scale={38} raycast={noRaycast} />
-      </group>
-    </group>
-  );
 }

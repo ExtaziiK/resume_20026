@@ -5,7 +5,8 @@ import { mulberry32 } from '../lib/math';
 import { getState } from '../state/store';
 import { STAR_FRAG, STAR_VERT } from './shaders';
 
-const TINTS = ['#ffffff', '#ffffff', '#dfe8ff', '#cfe0ff', '#ffe3f1', '#fff2cc', '#e6dcff', '#c9fbff'];
+// white, blue-white and the odd warm-white star: no coloured stars
+const TINTS = ['#ffffff', '#ffffff', '#ffffff', '#eef2ff', '#dfe7ff', '#fff5e8'];
 
 function makeStars(count: number, seed: number, sizeMin: number, sizeMax: number, radius: number) {
   const rnd = mulberry32(seed);
@@ -51,7 +52,7 @@ export function Starfield({ count = 3200 }: { count?: number }) {
   const { small, bright, matSmall, matBright } = useMemo(() => {
     return {
       small: makeStars(count, 5, 1.1, 3.2, 1600),
-      bright: makeStars(Math.round(count / 45), 9, 6, 13, 1580),
+      bright: makeStars(Math.round(count / 40), 9, 5, 11, 1580),
       matSmall: starMaterial(0, dpr),
       matBright: starMaterial(1, dpr),
     };

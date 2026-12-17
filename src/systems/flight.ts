@@ -3,7 +3,6 @@ import { CORE, DOCK, WORLD_RADIUS } from '../data/planets';
 import type { PlanetId } from '../data/types';
 import { clamp, damp, forwardFromYaw, smoothstep } from '../lib/math';
 import { input, ship } from '../state/runtime';
-import { BELT, BELT_OUTER, BELT_SPEED } from './asteroids';
 import { EXTRA_COLLIDERS } from './colliders';
 import { FRAME_LIST } from './frames';
 
@@ -29,7 +28,7 @@ export interface FlightResult {
 }
 
 /** Arcade flight model: thrust along the nose, lateral grip, soft speed caps. */
-export function stepFlight(dt: number, time: number): FlightResult {
+export function stepFlight(dt: number): FlightResult {
   const thrustIn = clamp(input.keyThrust + input.joyY, -1, 1);
   const turnIn = clamp(input.keyTurn + input.joyX, -1, 1);
   const boosting = input.keyBoost || input.touchBoost;
@@ -89,7 +88,7 @@ export function stepFlight(dt: number, time: number): FlightResult {
     ship.pos.z *= s;
   }
 
-  const bumped = resolveCollisions(time);
+  const bumped = resolveCollisions();
 
   // --- presentation
   ship.speed = ship.vel.length();
@@ -120,42 +119,28 @@ function pushOut(cx: number, cy: number, cz: number, radius: number): boolean {
   return false;
 }
 
-/** Sphere collisions against planets, the core, the dock and the inner belt. */
-export function resolveCollisions(time: number): boolean {
+/** Sphere collisions against planets (and their structures), the core and the dock. */
+export function resolveCollisions(): boolean {
   const sr = FLIGHT.shipRadius;
   let bumped = false;
   for (const f of FRAME_LIST) bumped = pushOut(f.center.x, f.center.y, f.center.z, f.R * 1.08 + sr) || bumped;
   bumped = pushOut(0, 0, 0, CORE.radius + 2 + sr) || bumped;
   bumped = pushOut(DOCK.position[0], DOCK.position[1] - 1.2, DOCK.position[2], DOCK.radius + sr) || bumped;
   for (const c of EXTRA_COLLIDERS) bumped = pushOut(c.x, c.y, c.z, c.r + sr) || bumped;
-
-  if (Math.hypot(ship.pos.x, ship.pos.z) < BELT_OUTER + 4) {
-    const a = time * BELT_SPEED;
-    const c = Math.cos(a);
-    const s = Math.sin(a);
-    for (const rock of BELT) {
-      const x = rock.x * c + rock.z * s;
-      const z = -rock.x * s + rock.z * c;
-      bumped = pushOut(x, rock.y, z, rock.s * 1.05 + sr * 0.8) || bumped;
-    }
-  }
   return bumped;
 }
 
-/** Proximity: nearest planets by surface distance, with hysteresis for focus. */
-export function computeProximity(current: PlanetId | null) {
-  const list: { id: PlanetId; dist: number }[] = [];
+/** The planet close enough to land on (nearest by surface distance, with hysteresis). */
+export function computeProximity(current: PlanetId | null): PlanetId | null {
   let focus: PlanetId | null = null;
   let best = Infinity;
   for (const f of FRAME_LIST) {
     const dist = ship.pos.distanceTo(f.center) - f.R;
-    list.push({ id: f.id, dist });
     const limit = f.range - f.R + (current === f.id ? 5 : 0);
     if (dist < limit && dist < best) {
       best = dist;
       focus = f.id;
     }
   }
-  list.sort((a, b) => a.dist - b.dist);
-  return { focus, list };
+  return focus;
 }
