@@ -1,16 +1,18 @@
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { useMemo, useRef, type ReactNode } from 'react';
 import { AdditiveBlending, BackSide, Color, Mesh, MeshStandardMaterial, RingGeometry, ShaderMaterial } from 'three';
+import { anchorsOf } from '../../data/anchors';
 import type { PlanetDef } from '../../data/planets';
 import type { PlanetId } from '../../data/types';
-import { damp } from '../../lib/math';
+import { damp, dirFromLatLon } from '../../lib/math';
 import { world } from '../../state/runtime';
 import { getState } from '../../state/store';
 import { goToPlanet } from '../../systems/director';
 import { FRAMES } from '../../systems/frames';
 import { G, glow, makeGlow, noRaycast, std } from '../kit';
 import { ATMO_FRAG, ATMO_VERT } from '../shaders';
-import { buildPlanetBody, type PlanetBody } from './body';
+import { buildPlanetBody, type DrySpot, type PlanetBody } from './body';
+import { buildLiquid } from './liquid';
 import { NameRing } from './NameRing';
 
 const HALO_FRAG = /* glsl */ `
@@ -38,10 +40,20 @@ function clickable(id: PlanetId) {
   return s.phase === 'landed' && s.active !== id;
 }
 
+/** Where structures stand on the ground: kept above the planet's liquid. */
+function drySpots(id: PlanetId, R: number, def: PlanetDef): DrySpot[] {
+  const spots: DrySpot[] = anchorsOf(id)
+    .filter((a) => a.pos.length() < R * 1.2)
+    .map((a) => ({ dir: a.pos, inner: 0.22, outer: 0.42 }));
+  for (const [lat, lon] of def.body.dry ?? []) spots.push({ dir: dirFromLatLon(lat, lon), inner: 0.13, outer: 0.26 });
+  return spots;
+}
+
 export function PlanetShell({ id, children }: { id: PlanetId; children?: (ctx: PlanetCtx) => ReactNode }) {
   const f = FRAMES[id];
   const def = f.def;
-  const body = useMemo(() => buildPlanetBody(f.R, def.body), [f, def]);
+  const body = useMemo(() => buildPlanetBody(f.R, def.body, drySpots(id, f.R, def)), [id, f, def]);
+  const liquid = useMemo(() => buildLiquid(f.R, def.body, body), [f, def, body]);
   const bodyMat = useMemo(
     () => new MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.86, metalness: 0.02 }),
     [],
@@ -74,6 +86,7 @@ export function PlanetShell({ id, children }: { id: PlanetId; children?: (ctx: P
   const hl = useRef(0);
 
   useFrame((_, dt) => {
+    if (liquid) liquid.time.value = world.anim;
     const s = getState();
     // Calm once landed: the panel is the focus then, not the glow.
     const landedHere = s.active === id && (s.phase === 'landed' || s.phase === 'takingOff');
@@ -108,6 +121,7 @@ export function PlanetShell({ id, children }: { id: PlanetId; children?: (ctx: P
   return (
     <group position={f.center} rotation-y={f.groupYaw}>
       <mesh geometry={body.geometry} material={bodyMat} onClick={onClick} onPointerOver={onOver} onPointerOut={onOut} />
+      {liquid && <mesh geometry={liquid.geometry} material={liquid.material} raycast={noRaycast} />}
       <mesh geometry={G.sphereHi} material={rim} scale={f.R * 1.05} raycast={noRaycast} />
       <mesh geometry={G.sphereHi} material={halo} scale={f.R * 1.34} raycast={noRaycast} />
       <LandingPad R={f.R} color={def.color} />

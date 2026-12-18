@@ -1,11 +1,12 @@
 import { Vector3 } from 'three';
 import { dirFromLatLon } from '../lib/math';
-import { HUES, shade } from './palette';
+import { PLANET_COLORS, shade } from './palette';
 import { PLANET_BY_ID } from './planets';
 import type { L10n, PlanetId } from './types';
 
-/** Career stations brighten towards the present: pale amber → full amber for the current role. */
-const CAREER_TONES = [shade(HUES.amber, 0.84, 0.4), shade(HUES.amber, 0.76, 0.55), shade(HUES.amber, 0.68, 0.75), HUES.amber];
+/** Career stations brighten towards the present: pale sand → the planet's full gold for the current role. */
+const GOLD = PLANET_COLORS.career;
+const CAREER_TONES = [shade(GOLD, 0.86, 0.45), shade(GOLD, 0.78, 0.6), shade(GOLD, 0.7, 0.8), GOLD];
 
 /**
  * Named points of interest on planets, in planet-local space (front = +Z).

@@ -1,4 +1,4 @@
-import { useFrame, type ThreeElements } from '@react-three/fiber';
+import { useFrame, useThree, type ThreeElements } from '@react-three/fiber';
 import { useMemo, useRef, type ReactNode } from 'react';
 import {
   AdditiveBlending,
@@ -17,15 +17,17 @@ import {
   MeshStandardMaterial,
   OctahedronGeometry,
   Path,
+  ShaderMaterial,
   Shape,
   SphereGeometry,
   TetrahedronGeometry,
   TorusGeometry,
   Vector2,
+  Vector3,
   type Material,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { mulberry32, TAU } from '../lib/math';
+import { lerp, mulberry32, TAU } from '../lib/math';
 import { world } from '../state/runtime';
 
 /** Shared unit geometries — scale them with the `scale` prop. */
@@ -324,6 +326,151 @@ export function Blink({
   return (
     <group {...props}>
       <mesh geometry={G.ico0} material={mat} scale={size} raycast={noRaycast} />
+    </group>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Motes: drifting points of light (embers, snow, sand, sparkles)
+
+const MOTE_VERT = /* glsl */ `
+uniform float uTime;
+uniform float uSize;
+uniform float uTravel;
+uniform float uWobble;
+uniform float uTwinkle;
+attribute vec4 aSeed;
+varying float vAlpha;
+void main() {
+  // each mote lives from 0 to 1, then starts again; travelling ones move along
+  // the line from the group origin, fading in and out on the way
+  float life = fract(aSeed.x + uTime * aSeed.y);
+  vec3 p = position;
+  float fade = 1.0;
+  if (uTravel != 0.0) {
+    p += position / max(length(position), 1e-4) * (uTravel * life);
+    fade = sin(3.14159 * life);
+  }
+  p += uWobble * vec3(sin(uTime * 0.9 + aSeed.z * 40.0), cos(uTime * 0.7 + aSeed.w * 40.0), sin(uTime * 0.8 + aSeed.x * 40.0));
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  gl_Position = projectionMatrix * mv;
+  gl_PointSize = uSize * (0.6 + 0.8 * aSeed.w) * 25.0 / max(-mv.z, 0.1);
+  vAlpha = fade * (1.0 - uTwinkle * (0.5 + 0.5 * sin(uTime * 2.6 + aSeed.z * 60.0)));
+}
+`;
+
+// The falloff stays finite everywhere: an infinite alpha at the centre of a
+// point (as in drei's Sparkles) becomes a NaN that the bloom pass spreads over
+// the whole frame, which then flashes blank.
+const MOTE_FRAG = /* glsl */ `
+uniform vec3 uColor;
+uniform float uOpacity;
+varying float vAlpha;
+void main() {
+  float a = 1.0 - smoothstep(0.0, 1.0, length(gl_PointCoord - 0.5) * 2.0);
+  gl_FragColor = vec4(uColor, a * a * vAlpha * uOpacity);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}
+`;
+
+/**
+ * Drifting points of light, additively blended. They fill a box centred on
+ * the group (`box`) or a spherical shell round it (`shell`, optionally only
+ * in the directions `where` accepts), wobble a little, twinkle, and with
+ * `travel` rise (> 0) or fall (< 0) along the line from the centre. Motion
+ * follows world.anim, so reduced motion slows it down.
+ */
+export function Motes({
+  count,
+  color,
+  size = 3,
+  speed = 0.1,
+  travel = 0,
+  wobble = 0.15,
+  twinkle = 0.5,
+  opacity = 1,
+  intensity = 1,
+  shell,
+  box,
+  where,
+  seed = 1,
+  ...props
+}: GroupProps & {
+  count: number;
+  color: string;
+  /** Point size, in the units of drei's Sparkles. */
+  size?: number;
+  /** Lives per second (each mote varies around it). */
+  speed?: number;
+  /** Distance travelled outwards (or inwards when negative) over a life. */
+  travel?: number;
+  wobble?: number;
+  /** 0 = steady, 1 = fully twinkling. */
+  twinkle?: number;
+  opacity?: number;
+  /** Colour multiplier: above 1 the bloom picks the motes up. */
+  intensity?: number;
+  shell?: [number, number];
+  box?: [number, number, number];
+  where?: (dir: Vector3) => boolean;
+  seed?: number;
+}) {
+  const dpr = useThree((s) => s.viewport.dpr);
+  // keyed by value, so inline arrays do not rebuild the geometry on every render
+  const boxKey = box?.join(',');
+  const shellKey = shell?.join(',');
+  const geometry = useMemo(() => {
+    const rnd = mulberry32(seed);
+    const pos = new Float32Array(count * 3);
+    const seeds = new Float32Array(count * 4);
+    const v = new Vector3();
+    for (let i = 0; i < count; i++) {
+      if (box) {
+        v.set((rnd() - 0.5) * box[0], (rnd() - 0.5) * box[1], (rnd() - 0.5) * box[2]);
+      } else {
+        const [r0, r1] = shell ?? [1, 1];
+        let guard = 0;
+        do v.set(rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1);
+        while ((v.lengthSq() > 1 || v.lengthSq() < 1e-3 || (where && !where(v.clone().normalize()))) && guard++ < 400);
+        v.normalize().multiplyScalar(lerp(r0, r1, rnd()));
+      }
+      pos.set([v.x, v.y, v.z], i * 3);
+      seeds.set([rnd(), speed * (0.6 + rnd() * 0.8), rnd(), rnd()], i * 4);
+    }
+    const g = new BufferGeometry();
+    g.setAttribute('position', new Float32BufferAttribute(pos, 3));
+    g.setAttribute('aSeed', new Float32BufferAttribute(seeds, 4));
+    return g;
+  }, [count, seed, speed, boxKey, shellKey, where]); // eslint-disable-line react-hooks/exhaustive-deps
+  const material = useMemo(
+    () =>
+      new ShaderMaterial({
+        uniforms: {
+          uTime: { value: 0 },
+          uSize: { value: size },
+          uTravel: { value: travel },
+          uWobble: { value: wobble },
+          uTwinkle: { value: twinkle },
+          uColor: { value: new Color(color).multiplyScalar(intensity) },
+          uOpacity: { value: opacity },
+        },
+        vertexShader: MOTE_VERT,
+        fragmentShader: MOTE_FRAG,
+        transparent: true,
+        depthWrite: false,
+        blending: AdditiveBlending,
+        toneMapped: false,
+      }),
+    [size, travel, wobble, twinkle, color, intensity, opacity],
+  );
+  useFrame(() => {
+    material.uniforms.uTime.value = world.anim;
+    material.uniforms.uSize.value = size * dpr;
+  });
+  return (
+    <group {...props}>
+      <points geometry={geometry} material={material} frustumCulled={false} raycast={noRaycast} />
     </group>
   );
 }

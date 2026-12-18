@@ -1,4 +1,5 @@
 import { Vector3 } from 'three';
+import { anchorOf, CAREER_KEYS } from '../data/anchors';
 import { PLANETS, type PlanetDef } from '../data/planets';
 import type { PlanetId } from '../data/types';
 import { DEG, forwardFromYaw, rotY, yawFromDir } from '../lib/math';
@@ -114,6 +115,22 @@ export function panelLayout(w: number, h: number): PanelLayout {
 }
 
 const LANDED_ZOOM_OUT = 1.45;
+
+/**
+ * Where the landed close-up aims besides the planet itself: on Career it turns
+ * towards the selected station of the timeline. Returns the yaw offset and
+ * writes the focus shift (world space, zero elsewhere) to `outFocus`. Shared by
+ * the landing, which ends on this framing, and the camera rig, which holds it.
+ */
+export function landedAim(f: PlanetFrame, careerStep: number, outFocus: Vector3): number {
+  if (f.id !== 'career') {
+    outFocus.set(0, 0, 0);
+    return 0;
+  }
+  const a = anchorOf('career', CAREER_KEYS[careerStep] ?? CAREER_KEYS[CAREER_KEYS.length - 1]);
+  outFocus.copy(a.pos).applyAxisAngle(UP, f.groupYaw).multiplyScalar(0.28);
+  return Math.atan2(a.pos.x, a.pos.z) * 0.55;
+}
 
 const _dirH = new Vector3();
 const _dir = new Vector3();

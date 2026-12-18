@@ -1,7 +1,6 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { PerspectiveCamera, Vector3 } from 'three';
-import { anchorOf, CAREER_KEYS } from '../data/anchors';
 import { CORE } from '../data/planets';
 import { clamp, damp, dampAngle, forwardFromYaw } from '../lib/math';
 import { cam, input, ship, world } from '../state/runtime';
@@ -16,6 +15,7 @@ import {
   FRAME_LIST,
   FRAMES,
   fromSpherical,
+  landedAim,
   landedPose,
   panelLayout,
   planetLocalToWorld,
@@ -147,15 +147,10 @@ export function CameraRig() {
           cam.dragYaw = damp(cam.dragYaw, 0, 1.1, dt);
           cam.dragPitch = damp(cam.dragPitch, 0, 1.1, dt);
         }
-        let yawOff = clamp(cam.dragYaw, -1.3, 1.3) + (reduced ? 0 : Math.sin(cam.drift * 0.12) * 0.12);
+        const yawOff =
+          clamp(cam.dragYaw, -1.3, 1.3) + (reduced ? 0 : Math.sin(cam.drift * 0.12) * 0.12) + landedAim(f, s.careerStep, v.focus);
         const pitchOff = clamp(cam.dragPitch, -0.3, 0.55);
-        let focus: Vector3 | undefined;
-        if (f.id === 'career') {
-          const a = anchorOf('career', CAREER_KEYS[s.careerStep] ?? CAREER_KEYS[CAREER_KEYS.length - 1]);
-          yawOff += Math.atan2(a.pos.x, a.pos.z) * 0.55;
-          focus = v.focus.copy(a.pos).applyAxisAngle(UP, f.groupYaw).multiplyScalar(0.28);
-        }
-        landedPose(f, camera.aspect, fov0, panelLayout(state.size.width, state.size.height), yawOff, pitchOff, v.pos, v.tgt, focus);
+        landedPose(f, camera.aspect, fov0, panelLayout(state.size.width, state.size.height), yawOff, pitchOff, v.pos, v.tgt, v.focus);
         const k = 1 - Math.exp(-(cam.dragging ? 9 : 2.6) * dt);
         camera.position.lerp(v.pos, k);
         cam.look.lerp(v.tgt, k);

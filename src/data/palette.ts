@@ -1,17 +1,24 @@
+import type { PlanetId } from './types';
+
 /**
- * The colour system of the galaxy: five hues, nothing else.
+ * The signature colour of each planet: its atmosphere, landing lights, map
+ * dot and panel accent, and the dominant colour of its landscape.
  *
- * Every planet is painted in ONE of these hues (several shades of it) plus
- * neutral whites and greys. Space itself, the ship, the dock and the
- * satellites stay neutral, so the planets are the only colour in the scene.
+ * They were picked so that no two planets look alike: the CIEDE2000 colour
+ * difference between any two of them is at least 30 (a difference of about
+ * 10 already reads as "another colour"). Check that again when changing one.
+ * Space itself, the ship, the dock and the satellites stay neutral.
  */
-export const HUES = {
-  blue: '#4d8bff',
-  violet: '#8f72f2',
-  teal: '#22b4bd',
-  coral: '#f2734f',
-  amber: '#efab37',
-} as const;
+export const PLANET_COLORS: Record<PlanetId, string> = {
+  identity: '#147ed6', // ocean blue
+  ai: '#9827f1', // crystal purple
+  cloud: '#15ecce', // lagoon turquoise
+  devops: '#f93611', // lava red
+  engineering: '#44962c', // forest green
+  career: '#f8cd44', // desert gold
+  education: '#cbd6fa', // ice
+  contact: '#f679ad', // coral pink
+};
 
 interface HSL {
   h: number;
@@ -57,34 +64,5 @@ export function shade(base: string, l: number, sat = 1): string {
   return toHex({ h: b.h, s: clamp(b.s * sat, 0, 1), l: clamp(l, 0, 1) });
 }
 
-/** The lighter companion colour used for rims, labels and map dots. */
+/** The companion colour used for rims, labels and map dots. */
 export const light = (base: string) => shade(base, 0.74, 0.95);
-
-/**
- * Terrain bands for a planet, darkest (low ground) to lightest (peaks),
- * all in the planet's hue. `ts` are the normalized heights where bands start.
- */
-export function planetBands(base: string, ts: [number, number, number, number, number]) {
-  const L = [0.3, 0.42, 0.55, 0.69, 0.9];
-  const S = [0.78, 0.9, 0.95, 0.8, 0.42];
-  return ts.map((t, i) => ({ t, color: shade(base, L[i], S[i]) }));
-}
-
-/**
- * Returns a mapper that repaints any decoration colour in the hue of `base`:
- * near-neutral colours (whites, greys) stay neutral, every other colour keeps
- * its lightness but takes the planet's hue. One planet, one hue.
- */
-export function toneFor(base: string) {
-  const b = toHsl(base);
-  const cache = new Map<string, string>();
-  return (hex: string): string => {
-    let out = cache.get(hex);
-    if (out) return out;
-    const c = toHsl(hex);
-    if (c.s < 0.18 || c.l > 0.93 || c.l < 0.06) out = toHex({ h: b.h, s: Math.min(c.s, 0.06), l: c.l });
-    else out = toHex({ h: b.h, s: clamp(b.s * (0.5 + 0.5 * c.s), 0.3, 0.92), l: clamp(c.l, 0.2, 0.88) });
-    cache.set(hex, out);
-    return out;
-  };
-}

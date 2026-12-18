@@ -15,7 +15,7 @@ import { ui } from '../data/ui';
 import { angleDelta, clamp, DEG, forwardFromYaw, hermiteEase, lerp, lerpAngle, rotY, yawFromDir } from '../lib/math';
 import { cam, nav, resetInput, ship, world } from '../state/runtime';
 import { closeClassic, getState, markVisited, setState, showToast } from '../state/store';
-import { baseFov, FOLLOW, FRAMES, followPose, fromSpherical, landedPose, panelLayout, toSpherical, UP } from './frames';
+import { baseFov, FOLLOW, FRAMES, followPose, fromSpherical, landedAim, landedPose, panelLayout, toSpherical, UP } from './frames';
 import { ensureClearance, planPath } from './navigation';
 
 let camera: PerspectiveCamera | null = null;
@@ -55,6 +55,13 @@ function run(kind: SeqKind, anim: gsap.core.Animation): Promise<boolean> {
   current = seq;
   anim.eventCallback('onComplete', () => seq.finish(true));
   anim.eventCallback('onReverseComplete', () => seq.finish(false));
+  // Pose the ship and camera for the first frame right now. GSAP only calls
+  // onUpdate on its next tick, and the camera rig can render before that: in
+  // 'cinematic' mode it would then show the pose the previous sequence left in
+  // cam.pos / cam.target (after an autopilot flight, the launch pad on the far
+  // side of the galaxy), a one-frame flash of another view.
+  const pose = anim.eventCallback('onUpdate') as gsap.Callback | undefined;
+  pose?.();
   anim.play();
   return done;
 }
@@ -64,9 +71,21 @@ const lang = () => getState().lang;
 const dur = () => (getState().reducedMotion ? 0.38 : 1);
 const shakeAmount = () => (getState().reducedMotion ? 0 : 1);
 
+/**
+ * Hands the camera from a finished sequence to the chase rig. The rig's orbit
+ * is taken from the pose the sequence ended on, round the ship where it is
+ * now: syncing later, in the rig, would pair last frame's camera with the
+ * ship's next position and stall the camera for a frame.
+ */
 function enterFollow() {
   cam.mode = 'follow';
-  cam.needsSync = true;
+  const [az, el, r] = toSpherical(cam.pos, tmpA.copy(ship.pos).addScaledVector(UP, FOLLOW.height));
+  cam.yaw = az;
+  cam.pitch = el;
+  cam.dist = r;
+  cam.dragYaw = 0;
+  cam.dragPitch = 0;
+  cam.needsSync = false;
 }
 
 const tmpA = new Vector3();
@@ -192,7 +211,10 @@ function buildLanding(id: PlanetId) {
   const look0 = cam.look.clone();
   const endPos = new Vector3();
   const endTarget = new Vector3();
-  landedPose(f, cameraRef.aspect, baseFov(cameraRef.aspect), panelLayout(window.innerWidth, window.innerHeight), 0, 0, endPos, endTarget);
+  // End exactly on the framing the landed camera holds, so nothing swings once down.
+  const focus = new Vector3();
+  const aimYaw = landedAim(f, getState().careerStep, focus);
+  landedPose(f, cameraRef.aspect, baseFov(cameraRef.aspect), panelLayout(window.innerWidth, window.innerHeight), aimYaw, 0, endPos, endTarget, focus);
   const [caz0, cel0, cr0] = toSpherical(camStart, f.center);
   const [caz1, cel1, cr1] = toSpherical(endPos, f.center);
 
@@ -387,7 +409,8 @@ async function launch(fast = false): Promise<boolean> {
 
 async function land(id: PlanetId): Promise<boolean> {
   if (!camera) return false;
-  setState({ phase: 'landing', active: id, focused: id, autopilot: null });
+  // Career opens on the newest role; set it now so the landing ends framed on its station.
+  setState({ phase: 'landing', active: id, focused: id, autopilot: null, ...(id === 'career' ? { careerStep: 3 } : {}) });
   ship.controlled = false;
   resetInput();
   cam.mode = 'cinematic';
@@ -396,7 +419,6 @@ async function land(id: PlanetId): Promise<boolean> {
     markVisited(id);
     const patch: Partial<ReturnType<typeof getState>> = { phase: 'landed' };
     if (getState().mode === 'guided') patch.tourIndex = TOUR.indexOf(id);
-    if (id === 'career') patch.careerStep = 3;
     setState(patch);
     cam.mode = 'landed';
     cam.drift = 0;
