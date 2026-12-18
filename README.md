@@ -19,6 +19,8 @@ You don't have to fly anywhere to read it. **Resume** in the top bar (or **Read 
 | 07 | Education | Master's and Bachelor's degrees, AWS Solutions Architect certification, languages, interests |
 | 08 | Contact | Email, phone, LinkedIn, and the resume download |
 
+Every planet is a small world with its own colour, chosen so that no two look alike, and its own living landscape: Identity is an ocean world under drifting clouds, AI & Automation a crystal world with glowing pools of energy, Cloud a turquoise archipelago, DevOps a volcanic forge with rivers of lava and rising embers, Engineering a land of forests and lakes, Career a golden desert with oases, Education an ice world under falling snow, and Contact a pink coral reef. Their seas move: waves roll, foam comes and goes along the shores, lava flows, energy ripples and ice glints.
+
 Landing on a planet opens its chapter in an information panel, headed by a small animated illustration in the planet's colour: the three fields orbiting the profile, a chip ticking off automated tasks, clouds syncing with servers, the DevOps loop, a live monitoring chart, the career path (which follows the role you open), a graduation cap and certificate, and a paper plane circling an envelope.
 
 ## Controls
@@ -45,13 +47,14 @@ Three one-line tips appear on the first flight; replay them from the **?** contr
 
 ## Content
 
-All professional information comes from the resume PDF in [`public/CV_Abdelkadir_Mehri.pdf`](public/CV_Abdelkadir_Mehri.pdf) (the original, in French). It is stored as structured data in [`src/data/resume.ts`](src/data/resume.ts), with English and French text for every entry. To update the site, edit that file and replace the PDF. Interface copy is in [`src/data/ui.ts`](src/data/ui.ts), planet names and layout are in [`src/data/planets.ts`](src/data/planets.ts), and the five planet colours (blue, violet, teal, coral, amber) are in [`src/data/palette.ts`](src/data/palette.ts).
+All professional information comes from the resume PDF in [`public/CV_Abdelkadir_Mehri.pdf`](public/CV_Abdelkadir_Mehri.pdf) (the original, in French). It is stored as structured data in [`src/data/resume.ts`](src/data/resume.ts), with English and French text for every entry. To update the site, edit that file and replace the PDF. Interface copy is in [`src/data/ui.ts`](src/data/ui.ts), planet names, layout and landscapes (height bands, sea level and liquid) are in [`src/data/planets.ts`](src/data/planets.ts), and the eight planet colours are in [`src/data/palette.ts`](src/data/palette.ts).
 
 ## Tech
 
 React 19, TypeScript, Three.js through React Three Fiber and Drei, postprocessing (bloom, vignette, tone mapping), GSAP for the cinematic sequences, Zustand for state and Tailwind CSS 4, built with Vite.
 
 - Instanced meshes for surface details and route markers, point clouds for the stars, and a sky baked once into a cube map.
+- Each planet's sea is one low-poly sphere with a small shader: waves, shore foam, flowing lava, energy ripples and ice glints all run on the GPU, slowed down with reduced motion.
 - Simple sphere collisions with the planets, their larger structures and the sun, plus an autopilot that plans its route around them.
 - Landing, take-off and launch are reversible GSAP timelines, so every sequence can be cancelled or skipped.
 - When landed, the camera frames the planet in the part of the screen the information panel leaves free, so the ship is never hidden behind it.
