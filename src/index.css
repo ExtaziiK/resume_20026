@@ -379,6 +379,241 @@ body {
   animation: km-blink 1.6s ease-in-out infinite;
 }
 
+/* ------------------------------------------------------------------------ */
+/* Planet panel illustrations (src/ui/illustrations.tsx): calm SVG loops. */
+/* The reduced-motion rules below stop them on a finished still, so each */
+/* element's resting style is the picture it should hold. */
+
+.illus {
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: #0e1117;
+}
+.illus svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* dashes drifting along a line: data on the move */
+.ill-flow {
+  stroke-dasharray: 2 6;
+  animation: ill-flow 1.8s linear infinite;
+}
+.ill-flow.rev {
+  animation-direction: reverse;
+}
+@keyframes ill-flow {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+
+/* one bright pulse along a path (pathLength 100), then a task ticks off */
+.ill-travel {
+  opacity: 0;
+  stroke-dasharray: 14 100;
+  animation: ill-travel var(--T, 5s) cubic-bezier(0.45, 0, 0.3, 1) infinite backwards;
+}
+@keyframes ill-travel {
+  0% {
+    opacity: 1;
+    stroke-dashoffset: 14;
+  }
+  24% {
+    opacity: 1;
+    stroke-dashoffset: -100;
+  }
+  24.5%,
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -100;
+  }
+}
+.ill-done {
+  animation: ill-done var(--T, 5s) ease infinite backwards;
+}
+@keyframes ill-done {
+  0%,
+  23% {
+    opacity: 0;
+  }
+  28%,
+  86% {
+    opacity: 1;
+  }
+  94%,
+  100% {
+    opacity: 0;
+  }
+}
+.ill-tick {
+  stroke-dasharray: 100;
+  animation: ill-tick var(--T, 5s) ease infinite backwards;
+}
+@keyframes ill-tick {
+  0%,
+  25% {
+    stroke-dashoffset: 100;
+  }
+  34%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* a comet going round a closed path (pathLength 100) and the stops it lights */
+.ill-orbit {
+  animation: ill-orbit 8s linear infinite;
+}
+@keyframes ill-orbit {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+.ill-hit {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ill-hit 8s ease-out infinite;
+}
+@keyframes ill-hit {
+  0% {
+    opacity: 1;
+    transform: scale(1.6);
+  }
+  16%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+.ill-breathe {
+  animation: ill-breathe 3.6s ease-in-out infinite;
+}
+@keyframes ill-breathe {
+  50% {
+    opacity: 0.45;
+  }
+}
+.ill-ping {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ill-ping 2.6s ease-out infinite;
+}
+@keyframes ill-ping {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.8);
+  }
+  75%,
+  100% {
+    opacity: 0;
+    transform: scale(2);
+  }
+}
+.ill-float {
+  animation: ill-float 5s ease-in-out infinite;
+}
+@keyframes ill-float {
+  50% {
+    transform: translateY(-3.5px);
+  }
+}
+.ill-shadow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ill-shadow 5s ease-in-out infinite;
+}
+@keyframes ill-shadow {
+  50% {
+    opacity: 0.55;
+    transform: scaleX(0.86);
+  }
+}
+.ill-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: km-spin 24s linear infinite;
+}
+.ill-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ill-twinkle 3.2s ease-in-out infinite;
+}
+@keyframes ill-twinkle {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(0.55);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.ill-wave {
+  animation: ill-wave 2.4s ease-in-out infinite;
+}
+@keyframes ill-wave {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  35% {
+    opacity: 0.95;
+  }
+}
+.ill-scroll {
+  animation: ill-scroll 2.8s linear infinite;
+}
+@keyframes ill-scroll {
+  to {
+    transform: translateX(-72px);
+  }
+}
+.ill-shine {
+  animation: ill-shine 4.4s ease-in-out infinite;
+}
+@keyframes ill-shine {
+  0% {
+    transform: translateX(-48px);
+  }
+  45%,
+  100% {
+    transform: translateX(48px);
+  }
+}
+.ill-swing {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: ill-swing 3.4s ease-in-out infinite;
+}
+@keyframes ill-swing {
+  0%,
+  100% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(8deg);
+  }
+}
+/* entrance, when the panel opens */
+.ill-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ill-pop 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes ill-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+}
+
 /* Reduced motion: system preference or the in-app setting */
 @media (prefers-reduced-motion: reduce) {
   *,

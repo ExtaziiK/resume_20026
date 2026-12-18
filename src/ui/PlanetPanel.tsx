@@ -6,6 +6,7 @@ import { useStore } from '../state/store';
 import { backToGalaxy, endTour, goToPlanet, startTour, tourNext } from '../systems/director';
 import { useIsMobile, useT } from './hooks';
 import { IconArrowLeft, IconArrowRight, IconClose, IconPlay } from './icons';
+import { PlanetIllustration } from './illustrations';
 import { PlanetContent } from './panels';
 
 function useViewportHeight() {
@@ -111,7 +112,10 @@ export function PlanetPanel() {
       </header>
 
       <div ref={body} className="scroll-soft min-h-0 flex-1 overflow-y-auto px-5 pb-7 pt-5 md:px-6">
-        <PlanetContent id={active} />
+        <PlanetIllustration key={active} id={active} />
+        <div className="mt-6">
+          <PlanetContent id={active} />
+        </div>
       </div>
 
       <footer className="shrink-0 border-t border-white/[0.07] px-4 py-3 md:px-5">

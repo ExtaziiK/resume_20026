@@ -19,6 +19,8 @@ You don't have to fly anywhere to read it. **Resume** in the top bar (or **Read 
 | 07 | Education | Master's and Bachelor's degrees, AWS Solutions Architect certification, languages, interests |
 | 08 | Contact | Email, phone, LinkedIn, and the resume download |
 
+Landing on a planet opens its chapter in an information panel, headed by a small animated illustration in the planet's colour: the three fields orbiting the profile, a chip ticking off automated tasks, clouds syncing with servers, the DevOps loop, a live monitoring chart, the career path (which follows the role you open), a graduation cap and certificate, and a paper plane circling an envelope.
+
 ## Controls
 
 | Action | Keyboard & mouse | Touch |
@@ -37,7 +39,7 @@ Three one-line tips appear on the first flight; replay them from the **?** contr
 
 - All professional text is HTML (the panels and the classic resume), never text baked into the 3D scene, so it can be read, selected, translated and read aloud by screen readers. The only words drawn in 3D are the planet names on their rings, and those names also appear in the HTML (galaxy map, landing button, panel headings).
 - English and French versions of the interface and the resume.
-- Respects `prefers-reduced-motion`; motion can also be reduced from the galaxy map settings.
+- Respects `prefers-reduced-motion`; motion can also be reduced from the galaxy map settings. Reduced motion also stills the panel illustrations, which are decorative and hidden from screen readers.
 - Graphics quality drops automatically on slow devices and can be switched manually.
 - Without WebGL 2, or if the 3D scene fails, the site shows the classic resume instead.
 
@@ -80,6 +82,6 @@ src/
   state/     Zustand store and per-frame runtime objects
   systems/   flight physics, collisions, autopilot paths, cinematic director, camera framing
   three/     3D scene: spaceship, planets, sky, sun, satellites, effects, camera rig
-  ui/        HTML overlays: top bar, HUD, minimap, planet panels, galaxy map, tutorial, classic resume
+  ui/        HTML overlays: top bar, HUD, minimap, planet panels and their SVG illustrations, galaxy map, tutorial, classic resume
 public/      resume PDF, photo, favicon
 ```
